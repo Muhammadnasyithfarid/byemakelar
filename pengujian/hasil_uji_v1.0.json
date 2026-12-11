@@ -1,0 +1,819 @@
+{
+  "versi": "v1.0",
+  "mesin": "1.0.0",
+  "dijalankan": "2026-12-11T06:02:43.399Z",
+  "uji1": {
+    "A": {
+      "lulus": 10,
+      "total": 10,
+      "detail": [
+        {
+          "id": "A01",
+          "teks": "IPhone 13 128GB mulus 99% fullset Resmi iBox",
+          "harap": {
+            "id": "A01",
+            "teks": "IPhone 13 128GB mulus 99% fullset Resmi iBox",
+            "merek": "Apple",
+            "model_id": "iphone-13",
+            "varian": "128"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-13",
+            "model": "iPhone 13",
+            "varian": "128",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola",
+            "asal": "resmi",
+            "kelengkapan": "fullset"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A02",
+          "teks": "iphone 11 basic 64gb ibox bh 100%",
+          "harap": {
+            "id": "A02",
+            "teks": "iphone 11 basic 64gb ibox bh 100%",
+            "merek": "Apple",
+            "model_id": "iphone-11",
+            "varian": "64"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-11",
+            "model": "iPhone 11",
+            "varian": "64",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "bh": 100,
+            "asal": "resmi"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A03",
+          "teks": "Iphone 11 pro max 256 inter",
+          "harap": {
+            "id": "A03",
+            "teks": "Iphone 11 pro max 256 inter",
+            "merek": "Apple",
+            "model_id": "iphone-11-pro-max",
+            "varian": "256"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-11-pro-max",
+            "model": "iPhone 11 Pro Max",
+            "varian": "256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "asal": "inter"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A04",
+          "teks": "iPhone 14 Pro 256GB Inter Bea Cukai Mulus Original Bekas Pakai",
+          "harap": {
+            "id": "A04",
+            "teks": "iPhone 14 Pro 256GB Inter Bea Cukai Mulus Original Bekas Pakai",
+            "merek": "Apple",
+            "model_id": "iphone-14-pro",
+            "varian": "256"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-14-pro",
+            "model": "iPhone 14 Pro",
+            "varian": "256",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola",
+            "asal": "inter"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A05",
+          "teks": "Samsung A35 5G 8/256 Sein Indonsia",
+          "harap": {
+            "id": "A05",
+            "teks": "Samsung A35 5G 8/256 Sein Indonsia",
+            "merek": "Samsung",
+            "model_id": "galaxy-a35",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Samsung",
+            "model_id": "galaxy-a35",
+            "model": "Galaxy A35 5G",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "asal": "resmi"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A06",
+          "teks": "redmi note 13 4g ram 8/256",
+          "harap": {
+            "id": "A06",
+            "teks": "redmi note 13 4g ram 8/256",
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13",
+            "model": "Redmi Note 13",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A07",
+          "teks": "Redmi note 13 pro plus 12/512 fullset",
+          "harap": {
+            "id": "A07",
+            "teks": "Redmi note 13 pro plus 12/512 fullset",
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13-pro-plus",
+            "varian": "12/512"
+          },
+          "hasil": {
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13-pro-plus",
+            "model": "Redmi Note 13 Pro+ 5G",
+            "varian": "12/512",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "kelengkapan": "fullset"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A08",
+          "teks": "Macbook Air M1 Gray 8/256 Ibox BH 82%",
+          "harap": {
+            "id": "A08",
+            "teks": "Macbook Air M1 Gray 8/256 Ibox BH 82%",
+            "merek": "Apple",
+            "model_id": "macbook-air-m1",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "macbook-air-m1",
+            "model": "MacBook Air M1 (2020)",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola",
+            "bh": 82,
+            "asal": "resmi"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A09",
+          "teks": "ASUS TUF Gaming A15 FA506NC R535B3T Ryzen 5 7535HS 16GB 512GB 3050",
+          "harap": {
+            "id": "A09",
+            "teks": "ASUS TUF Gaming A15 FA506NC R535B3T Ryzen 5 7535HS 16GB 512GB 3050",
+            "merek": "ASUS",
+            "model_id": "asus-tuf-a15",
+            "varian": "16/512"
+          },
+          "hasil": {
+            "merek": "ASUS",
+            "model_id": "asus-tuf-a15",
+            "model": "ASUS TUF Gaming A15",
+            "varian": "16/512",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "A10",
+          "teks": "MacBook Air 13 inch 2020 chip M1 RAM 8/128GB",
+          "harap": {
+            "id": "A10",
+            "teks": "MacBook Air 13 inch 2020 chip M1 RAM 8/128GB",
+            "merek": "Apple",
+            "model_id": "macbook-air-m1",
+            "varian": "8/128"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "macbook-air-m1",
+            "model": "MacBook Air M1 (2020)",
+            "varian": "8/128",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        }
+      ]
+    },
+    "B": {
+      "lulus": 10,
+      "total": 10,
+      "detail": [
+        {
+          "id": "B01",
+          "teks": "iPhone 15 Pro 128GB Titanium Grey Resmi Indonesia – Mulus, Fullset",
+          "harap": {
+            "id": "B01",
+            "teks": "iPhone 15 Pro 128GB Titanium Grey Resmi Indonesia – Mulus, Fullset",
+            "merek": "Apple",
+            "model_id": "iphone-15-pro",
+            "varian": "128"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-15-pro",
+            "model": "iPhone 15 Pro",
+            "varian": "128",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola",
+            "asal": "resmi",
+            "kelengkapan": "fullset"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B02",
+          "teks": "IPHONE 11 Red 128GB EX Garansi Internasional all op",
+          "harap": {
+            "id": "B02",
+            "teks": "IPHONE 11 Red 128GB EX Garansi Internasional all op",
+            "merek": "Apple",
+            "model_id": "iphone-11",
+            "varian": "128"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-11",
+            "model": "iPhone 11",
+            "varian": "128",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola",
+            "asal": "inter"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B03",
+          "teks": "Iphone 14 Plus 128GB Blue Resmi Ibox Lengkap",
+          "harap": {
+            "id": "B03",
+            "teks": "Iphone 14 Plus 128GB Blue Resmi Ibox Lengkap",
+            "merek": "Apple",
+            "model_id": "iphone-14-plus",
+            "varian": "128"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-14-plus",
+            "model": "iPhone 14 Plus",
+            "varian": "128",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "asal": "resmi",
+            "kelengkapan": "fullset"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B04",
+          "teks": "iPhone 13 Pro 128GB Siera Blue Fullset Original",
+          "harap": {
+            "id": "B04",
+            "teks": "iPhone 13 Pro 128GB Siera Blue Fullset Original",
+            "merek": "Apple",
+            "model_id": "iphone-13-pro",
+            "varian": "128"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-13-pro",
+            "model": "iPhone 13 Pro",
+            "varian": "128",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "kelengkapan": "fullset"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B05",
+          "teks": "Xiaomi Redmi Note 13 5G Ram 8/256",
+          "harap": {
+            "id": "B05",
+            "teks": "Xiaomi Redmi Note 13 5G Ram 8/256",
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13-5g",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13-5g",
+            "model": "Redmi Note 13 5G",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B06",
+          "teks": "samsung galaxy a55 5g 8/256 second fullset",
+          "harap": {
+            "id": "B06",
+            "teks": "samsung galaxy a55 5g 8/256 second fullset",
+            "merek": "Samsung",
+            "model_id": "galaxy-a55",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Samsung",
+            "model_id": "galaxy-a55",
+            "model": "Galaxy A55 5G",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola",
+            "kelengkapan": "fullset"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B07",
+          "teks": "Samsung S26 fe 8/256",
+          "harap": {
+            "id": "B07",
+            "teks": "Samsung S26 fe 8/256",
+            "merek": "Samsung",
+            "model_id": "galaxy-s26-fe",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Samsung",
+            "model_id": "galaxy-s26-fe",
+            "model": "Galaxy S26 FE",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B08",
+          "teks": "MacBook Air M1 2020 8/256 SSD – Super Kencang, Ringan, Baterai Awet",
+          "harap": {
+            "id": "B08",
+            "teks": "MacBook Air M1 2020 8/256 SSD – Super Kencang, Ringan, Baterai Awet",
+            "merek": "Apple",
+            "model_id": "macbook-air-m1",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "macbook-air-m1",
+            "model": "MacBook Air M1 (2020)",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B09",
+          "teks": "iPhone 16 Pro Max 256 Gb Natural Titanium garansi ON Battery 100%",
+          "harap": {
+            "id": "B09",
+            "teks": "iPhone 16 Pro Max 256 Gb Natural Titanium garansi ON Battery 100%",
+            "merek": "Apple",
+            "model_id": "iphone-16-pro-max",
+            "varian": "256"
+          },
+          "hasil": {
+            "merek": "Apple",
+            "model_id": "iphone-16-pro-max",
+            "model": "iPhone 16 Pro Max",
+            "varian": "256",
+            "kondisi": "bekas",
+            "kondisiDisebut": false,
+            "cara": "pola",
+            "bh": 100
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        },
+        {
+          "id": "B10",
+          "teks": "Redmi Note 13 8/256 GB Original & Mulus",
+          "harap": {
+            "id": "B10",
+            "teks": "Redmi Note 13 8/256 GB Original & Mulus",
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13",
+            "varian": "8/256"
+          },
+          "hasil": {
+            "merek": "Xiaomi",
+            "model_id": "redmi-note-13",
+            "model": "Redmi Note 13",
+            "varian": "8/256",
+            "kondisi": "bekas",
+            "kondisiDisebut": true,
+            "cara": "pola"
+          },
+          "okMerek": true,
+          "okModel": true,
+          "okVarian": true,
+          "lulus": true
+        }
+      ]
+    }
+  },
+  "uji2": {
+    "lulus": 6,
+    "total": 10,
+    "detail": [
+      {
+        "id": "U01",
+        "model": "iPhone 11",
+        "varian": "64",
+        "acuan": 4121286,
+        "nIklan": 7,
+        "status": "ok",
+        "n": 4,
+        "bawah": 2120031.6035255864,
+        "median": 3098543.631973127,
+        "atas": 4182305.161398999,
+        "keyakinan": "Sedang",
+        "selisih": -0.24816092676308055,
+        "dalamRentang": true,
+        "lulus": true,
+        "alasan": null
+      },
+      {
+        "id": "U02",
+        "model": "iPhone 11 Pro Max",
+        "varian": "256",
+        "acuan": 5775000,
+        "nIklan": 4,
+        "status": "ok",
+        "n": 2,
+        "bawah": 7000000,
+        "median": 7500000,
+        "atas": 8000000,
+        "keyakinan": "Sedang",
+        "selisih": 0.2987012987012987,
+        "dalamRentang": false,
+        "lulus": false,
+        "alasan": null
+      },
+      {
+        "id": "U03",
+        "model": "iPhone 13",
+        "varian": "128",
+        "acuan": 6649333,
+        "nIklan": 3,
+        "status": "ok",
+        "n": 9,
+        "bawah": 7000000,
+        "median": 7455298.216565106,
+        "atas": 8000000,
+        "keyakinan": "Tinggi",
+        "selisih": 0.12120987816800277,
+        "dalamRentang": false,
+        "lulus": true,
+        "alasan": null
+      },
+      {
+        "id": "U04",
+        "model": "iPhone 14",
+        "varian": "128",
+        "acuan": 8599833,
+        "nIklan": 6,
+        "status": "ok",
+        "n": 7,
+        "bawah": 6941350.457303292,
+        "median": 8010293.362797441,
+        "atas": 8513537.061150834,
+        "keyakinan": "Tinggi",
+        "selisih": -0.06855248790122595,
+        "dalamRentang": false,
+        "lulus": true,
+        "alasan": null
+      },
+      {
+        "id": "U05",
+        "model": "iPhone 14 Pro",
+        "varian": "256",
+        "acuan": 11610000,
+        "nIklan": 5,
+        "status": "ok",
+        "n": 5,
+        "bawah": 11650448.45011373,
+        "median": 12466282.441941628,
+        "atas": 13552229.989667766,
+        "keyakinan": "Sedang",
+        "selisih": 0.07375387096827117,
+        "dalamRentang": false,
+        "lulus": true,
+        "alasan": null
+      },
+      {
+        "id": "U06",
+        "model": "iPhone 15",
+        "varian": "128",
+        "acuan": 8281400,
+        "nIklan": 5,
+        "status": "ok",
+        "n": 3,
+        "bawah": 9723764.057159694,
+        "median": 10119080,
+        "atas": 10362317.948159736,
+        "keyakinan": "Sedang",
+        "selisih": 0.22190450889946145,
+        "dalamRentang": false,
+        "lulus": false,
+        "alasan": null
+      },
+      {
+        "id": "U07",
+        "model": "iPhone 15 Pro",
+        "varian": "128",
+        "acuan": 12833333,
+        "nIklan": 3,
+        "status": "ok",
+        "n": 2,
+        "bawah": 12000000,
+        "median": 12750000,
+        "atas": 13500000,
+        "keyakinan": "Sedang",
+        "selisih": -0.006493506493506542,
+        "dalamRentang": true,
+        "lulus": true,
+        "alasan": null
+      },
+      {
+        "id": "U08",
+        "model": "Galaxy A55 5G",
+        "varian": "8/256",
+        "acuan": 4751667,
+        "nIklan": 3,
+        "status": "ok",
+        "n": 2,
+        "bawah": 3634000,
+        "median": 4025000,
+        "atas": 4416000,
+        "keyakinan": "Sedang",
+        "selisih": -0.15292879691336378,
+        "dalamRentang": false,
+        "lulus": false,
+        "alasan": null
+      },
+      {
+        "id": "U09",
+        "model": "MacBook Air M1 (2020)",
+        "varian": "",
+        "acuan": 8675000,
+        "nIklan": 4,
+        "status": "ok",
+        "n": 4,
+        "bawah": 6555281.139338583,
+        "median": 8055281.139338583,
+        "atas": 9185093.71311286,
+        "keyakinan": "Rendah",
+        "selisih": -0.07143733264108557,
+        "dalamRentang": true,
+        "lulus": true,
+        "alasan": null
+      },
+      {
+        "id": "U10",
+        "model": "ASUS TUF Gaming A15",
+        "varian": "",
+        "acuan": 11300000,
+        "nIklan": 3,
+        "status": "ok",
+        "n": 2,
+        "bawah": 6700000,
+        "median": 8100000,
+        "atas": 9500000,
+        "keyakinan": "Rendah",
+        "selisih": -0.2831858407079646,
+        "dalamRentang": false,
+        "lulus": false,
+        "alasan": null
+      }
+    ],
+    "mape": 0.1546328448157261
+  },
+  "uji3": {
+    "lulus": 17,
+    "total": 17,
+    "detail": [
+      {
+        "id": "P1",
+        "deskripsi": "iPhone 13 128 — tawaran 40% di bawah pasar (Rp4.473.179)",
+        "harap": "Terlalu Murah",
+        "hasil": "Terlalu Murah",
+        "lulus": true
+      },
+      {
+        "id": "P2",
+        "deskripsi": "iPhone 13 128 — tawaran setara pasar (Rp7.455.298)",
+        "harap": "Wajar",
+        "hasil": "Wajar",
+        "lulus": true
+      },
+      {
+        "id": "P3",
+        "deskripsi": "iPhone 13 128 — tawaran 30% di atas pasar (Rp9.691.888)",
+        "harap": "Kemahalan",
+        "hasil": "Kemahalan",
+        "lulus": true
+      },
+      {
+        "id": "P4",
+        "deskripsi": "iPhone 13 128 (mode jual: pasang Rp8.050.000, target Rp7.450.000, batas bawah Rp7.000.000) — tawaran pembeli 15% di bawah batas bawah (Rp5.950.000)",
+        "harap": "Tidak wajar",
+        "hasil": "Tidak wajar",
+        "lulus": true
+      },
+      {
+        "id": "P5",
+        "deskripsi": "iPhone 13 128 (mode jual: pasang Rp8.050.000, target Rp7.450.000, batas bawah Rp7.000.000) — tawaran pembeli setara target (Rp7.450.000)",
+        "harap": "Bagus",
+        "hasil": "Bagus",
+        "lulus": true
+      },
+      {
+        "id": "P6",
+        "deskripsi": "Galaxy A55 5G 8/256 — tawaran 40% di bawah pasar (Rp2.415.000)",
+        "harap": "Terlalu Murah",
+        "hasil": "Terlalu Murah",
+        "lulus": true
+      },
+      {
+        "id": "P7",
+        "deskripsi": "Galaxy A55 5G 8/256 — tawaran setara pasar (Rp4.025.000)",
+        "harap": "Wajar",
+        "hasil": "Wajar",
+        "lulus": true
+      },
+      {
+        "id": "P8",
+        "deskripsi": "Galaxy A55 5G 8/256 — tawaran 30% di atas pasar (Rp5.232.500)",
+        "harap": "Kemahalan",
+        "hasil": "Kemahalan",
+        "lulus": true
+      },
+      {
+        "id": "P9",
+        "deskripsi": "Galaxy A55 5G 8/256 (mode jual: pasang Rp4.400.000, target Rp4.050.000, batas bawah Rp3.650.000) — tawaran pembeli 15% di bawah batas bawah (Rp3.102.500)",
+        "harap": "Tidak wajar",
+        "hasil": "Tidak wajar",
+        "lulus": true
+      },
+      {
+        "id": "P10",
+        "deskripsi": "Galaxy A55 5G 8/256 (mode jual: pasang Rp4.400.000, target Rp4.050.000, batas bawah Rp3.650.000) — tawaran pembeli setara target (Rp4.050.000)",
+        "harap": "Bagus",
+        "hasil": "Bagus",
+        "lulus": true
+      },
+      {
+        "id": "P11",
+        "deskripsi": "MacBook Air M1 (2020) — tawaran 40% di bawah pasar (Rp4.833.169)",
+        "harap": "Terlalu Murah",
+        "hasil": "Terlalu Murah",
+        "lulus": true
+      },
+      {
+        "id": "P12",
+        "deskripsi": "MacBook Air M1 (2020) — tawaran setara pasar (Rp8.055.281)",
+        "harap": "Wajar",
+        "hasil": "Wajar",
+        "lulus": true
+      },
+      {
+        "id": "P13",
+        "deskripsi": "MacBook Air M1 (2020) — tawaran 30% di atas pasar (Rp10.471.865)",
+        "harap": "Kemahalan",
+        "hasil": "Kemahalan",
+        "lulus": true
+      },
+      {
+        "id": "P14",
+        "deskripsi": "MacBook Air M1 (2020) (mode jual: pasang Rp9.200.000, target Rp8.050.000, batas bawah Rp7.250.000) — tawaran pembeli 15% di bawah batas bawah (Rp6.162.500)",
+        "harap": "Tidak wajar",
+        "hasil": "Tidak wajar",
+        "lulus": true
+      },
+      {
+        "id": "P15",
+        "deskripsi": "MacBook Air M1 (2020) (mode jual: pasang Rp9.200.000, target Rp8.050.000, batas bawah Rp7.250.000) — tawaran pembeli setara target (Rp8.050.000)",
+        "harap": "Bagus",
+        "hasil": "Bagus",
+        "lulus": true
+      },
+      {
+        "id": "P16",
+        "deskripsi": "Iklan nyata: \"iPhone 15 Second Original iPhone 15 Bekas FULLSET MULUS - 15 128GB, Blue\" Rp7.177.500 (taksiran unit Rp10.321.462)",
+        "harap": "Terlalu Murah",
+        "hasil": "Terlalu Murah",
+        "lulus": true
+      },
+      {
+        "id": "P17",
+        "deskripsi": "Iklan nyata: \"iPhone 14 128Gb iBox BH 92%\" Rp8.900.000 (taksiran unit Rp9.211.837)",
+        "harap": "Wajar",
+        "hasil": "Wajar",
+        "lulus": true
+      }
+    ]
+  }
+}

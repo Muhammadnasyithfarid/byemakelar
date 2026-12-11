@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ByeMakelar v1.0</title>
+<meta name="claude:search" content="Aplikasi web ByeMakelar versi 1.0 untuk menaksir harga pasar ponsel dan laptop sebelum jual beli di media sosial. Pengguna menempelkan iklan atau mengunggah tangkapan layar, lalu mendapat rentang harga wajar, penilaian harga tawaran (terlalu murah, wajar, kemahalan) dengan tanda bahaya, serta saran harga jual dan batas bawah negosiasi. Tampilan bernuansa label harga kuning dengan penggaris harga, riwayat, dan halaman pengujian otomatis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: teman yang paham harga pasar — lugas, hangat, tidak menggurui
+   IDEA: label harga kuning di lapak + penggaris harga
+   PICTURE: hasil berupa label harga dengan penggaris rentang harga, titik data, dan pin harga tawaran
+   COLOUR and TYPE: kuning label #FFD23F, tinta #16130F, biru aksi #1F4DFF; Plus Jakarta Sans (huruf rancangan Jakarta)
+   LAYOUT: pita kuning di atas, dua kolom (iklan | label harga) yang menumpuk di bawah 880px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16130f,#f4f1ea);--muted:light-dark(#5f5a52,#b4ada2);--line:light-dark(#e6e1d6,#2e2b27);--soft:light-dark(#f7f4ed,#1c1a18);--card:light-dark(#ffffff,#181715);--tag:#ffd23f;--tagink:#16130f;--blue:light-dark(#1f4dff,#9db2ff);--ok:light-dark(#0b7a53,#5fd6a8);--warn:light-dark(#a44a06,#fbbf24);--bad:light-dark(#b42318,#ff8f80);--murah:light-dark(#c2410c,#fb923c);--mahal:light-dark(#9f1239,#fb7185)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.01em}h3{font-size:18px;font-weight:700}
+a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--tag);color:var(--tagink)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:18px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo b{font-size:26px;font-weight:800;letter-spacing:-.02em}.logo b span{font-weight:500}
+.tagline{font-weight:600;font-size:15px;margin-right:auto}
+.ver{font-size:13px;font-weight:700;border:2px solid var(--tagink);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.ver i{font-style:normal;font-weight:600}
+.tabs{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+.tabs .n{font-size:11px;font-weight:800;background:var(--soft);border-radius:6px;padding:1px 6px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#cek" aria-label="ByeMakelar beranda">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h12.3a4 4 0 0 1 2.8 1.2l12.7 12.7a4 4 0 0 1 0 5.6L23.1 36.2a4 4 0 0 1-5.6 0L5.2 23.5A4 4 0 0 1 4 20.7Z" fill="#16130f"/><circle cx="12" cy="12" r="3" fill="#ffd23f"/><path d="M15 25l5-5m-2 7 9-9" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></svg>
+      <b>Bye<span>Makelar</span></b>
+    </a>
+    <div class="tagline">Cek harga wajar sebelum transfer.</div>
+    <div class="ver" id="verChip">v1.0 <i id="aiChip">· mode lokal</i></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Menu">
+  <div class="wrap">
+    <a href="#cek">Cek Harga</a>
+    <a href="#mode-beli">Mode Beli</a>
+    <a href="#mode-jual">Mode Jual</a>
+    <a href="#riwayat">Riwayat <span class="n" id="nRiwayat">0</span></a>
+    <a href="#pengujian">Pengujian</a>
+    <a href="#data-metode">Data &amp; Metode</a>
+    <a href="#tentang">Tentang</a>
+  </div>
+</nav>
+
+<style>
+.view{padding-block:clamp(22px,3.5vw,44px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.step{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.step i{font-style:normal;font-weight:800;width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}
+.lead{color:var(--muted);margin:6px 0 0;max-width:62ch}
+textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);font-size:16px;line-height:1.45}
+textarea:focus{border-color:var(--ink);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:36px;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.ai{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{margin-top:14px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.drop b{color:var(--ink)}.drop.aktif{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.drop img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.drop label.btn{display:inline-flex;align-items:center}
+.drop .isi{flex:1 1 220px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:4px}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+.f label,.f .lb{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.f select,.f input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.f input[type=checkbox]{width:22px;min-height:22px;height:22px}
+.cbx{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:600}
+.st{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.st.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.st.as{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.st.no{color:var(--muted);background:var(--soft)}
+.st.ed{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;min-height:46px}
+.seg button{flex:1;border:0;background:var(--bg);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{font-size:13px;background:var(--soft);border-radius:8px;padding:4px 9px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1.5px solid var(--line);font-weight:800}details[open]>summary::before{content:"\2212"}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px}
+.badge.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.badge.mid{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.why{margin:10px 0 0;padding-left:18px}.why li{margin:4px 0}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-weight:700;color:var(--muted);font-size:12px}.stack td:empty{display:none}td.n{text-align:start}}
+/* label harga & penggaris */
+.tagcard{position:relative;background:var(--tag);color:var(--tagink);border-radius:22px;padding:clamp(18px,3vw,30px);padding-left:clamp(48px,6vw,64px);box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -24px rgba(0,0,0,.45)}
+.tagcard::before{content:"";position:absolute;left:18px;top:28px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.tagcard .what{font-weight:700;font-size:15px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tagcard .big{font-size:clamp(34px,5.4vw,52px);font-weight:800;letter-spacing:-.025em;line-height:1.02;margin:8px 0 4px;white-space:nowrap}
+.tagcard .sub{font-weight:600}
+.yk{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--tagink);color:var(--tag)}
+.ruler{position:relative;height:84px;margin:22px 4px 4px}
+.ruler .track{position:absolute;left:0;right:0;top:40px;height:6px;border-radius:3px;background:rgba(22,19,15,.18)}
+.ruler .band{position:absolute;top:32px;height:22px;border-radius:6px;background:var(--tagink)}
+.ruler .dot{position:absolute;top:37px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--tag);border:2px solid var(--tagink)}
+.ruler .med{position:absolute;top:20px;height:46px;width:3px;margin-left:-1.5px;background:var(--tagink)}
+.ruler .med span{position:absolute;top:-4px;left:8px;font-size:12px;font-weight:800;white-space:nowrap}
+.ruler .pin{position:absolute;top:0;width:0;height:64px}
+.ruler .pin::after{content:"";position:absolute;left:-2px;top:14px;width:4px;height:50px;background:var(--pin,#1f4dff);border-radius:2px}
+.ruler .pin span{position:absolute;top:-6px;transform:translateX(-50%);background:var(--pin,#1f4dff);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.ruler .lbl{position:absolute;top:66px;font-size:12px;font-weight:700;white-space:nowrap}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.tri div{background:rgba(255,255,255,.55);border-radius:12px;padding:10px 12px}
+.tri small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.tri b{font-size:clamp(16px,2vw,20px);white-space:nowrap}
+@media(max-width:560px){.tri{grid-template-columns:minmax(0,1fr)}.tri div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}}
+.meta{margin-top:14px;font-size:14px;font-weight:600}
+.empty{border:2px dashed var(--line);border-radius:22px;padding:28px;color:var(--muted)}
+.empty .big{font-size:clamp(30px,4.6vw,44px);font-weight:800;color:var(--line);letter-spacing:-.02em}
+.other{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.info{margin-top:12px;border-left:4px solid var(--tagink);background:rgba(255,255,255,.5);border-radius:0 10px 10px 0;padding:8px 12px;font-size:14px;font-weight:600}
+.lanjut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:520px){.lanjut{grid-template-columns:minmax(0,1fr)}}
+.lanjut a{display:block;border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:700}
+.lanjut a small{display:block;font-weight:500;color:var(--muted)}
+</style>
+<main>
+<section id="v-cek" class="view wrap" aria-labelledby="h-cek">
+  <h2 id="h-cek">Berapa harga wajarnya?</h2>
+  <p class="lead">Tempel iklan atau unggah tangkapan layarnya. ByeMakelar mengenali barangnya, membandingkannya dengan data harga publik, lalu membantu Anda menilai tawaran atau menentukan harga jual.</p>
+  <div class="grid" style="margin-top:22px">
+    <div>
+      <div class="card">
+        <div class="step"><i>1</i><h3>Tempel iklan atau unggah tangkapan layar</h3></div>
+        <label for="iklan" class="note" style="display:block;margin:0 0 6px">Judul atau deskripsi iklan (nama/nomor penjual tidak perlu)</label>
+        <textarea id="iklan" placeholder="Contoh: jual iPhone 13 128GB ex iBox, BH 87%, fullset, mulus. Harga 6,8jt nego tipis"></textarea>
+        <div class="chips" id="contoh" aria-label="Contoh iklan"></div>
+        <div class="row"><button class="btn" id="btnEkstrak">Kenali barang</button><button class="btn ai" id="btnAiTeks" hidden>Kenali dengan AI</button><button class="btn alt" id="btnBersih">Kosongkan</button></div>
+        <div class="drop" id="drop">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M5 18l5-5 3 3 3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <img id="pratinjau" alt="Pratinjau tangkapan layar" hidden>
+          <span class="isi" id="dropTeks"><b>Tangkapan layar iklan</b> — dibaca oleh AI. Fitur ini aktif saat ByeMakelar dibuka di Claude; di tempat lain gunakan teks.</span>
+          <label class="btn alt" for="fileShot" id="lblShot" hidden>Pilih gambar</label>
+          <input type="file" id="fileShot" accept="image/png,image/jpeg,image/webp" hidden>
+          <button class="btn ai" id="btnAiGambar" hidden>Baca dengan AI</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px" id="kartuSpek">
+        <div class="step"><i>2</i><h3>Periksa &amp; koreksi hasil</h3></div>
+        <div class="fields">
+          <div class="f"><label for="fMerek">Merek <span class="st no" id="sMerek">belum ada</span></label><select id="fMerek"></select></div>
+          <div class="f"><label for="fModel">Model <span class="st no" id="sModel">belum ada</span></label><select id="fModel"></select></div>
+          <div class="f"><label for="fVarian">Varian <span class="st no" id="sVarian">belum ada</span></label><select id="fVarian"></select></div>
+          <div class="f"><span class="lb">Kondisi <span class="st no" id="sKondisi">belum ada</span></span>
+            <div class="seg" role="group" aria-label="Kondisi"><button type="button" data-k="bekas" aria-pressed="true">Bekas</button><button type="button" data-k="baru" aria-pressed="false">Baru</button></div></div>
+        </div>
+        <details id="detailUnit"><summary>Detail unit (untuk Mode Beli &amp; Mode Jual)</summary>
+          <div class="fields">
+            <div class="f"><label for="fAsal">Asal unit</label><select id="fAsal"><option value="">Tidak diketahui</option><option value="resmi">Resmi (iBox / garansi resmi)</option><option value="bc">Bea Cukai</option><option value="inter">Internasional (inter)</option></select></div>
+            <div class="f"><label for="fBh">Kesehatan baterai (%)</label><input id="fBh" type="number" inputmode="numeric" min="50" max="100" placeholder="mis. 87"></div>
+            <div class="f"><label for="fLengkap">Kelengkapan</label><select id="fLengkap"><option value="">Tidak disebut</option><option value="fullset">Fullset (dus &amp; aksesori)</option><option value="unit saja">Hanya unit</option></select></div>
+            <div class="f"><span class="lb">Kerusakan</span><label class="cbx"><input type="checkbox" id="fMinus"> Ada minus / kerusakan</label></div>
+          </div>
+        </details>
+        <div class="extra" id="extra"></div>
+        <div class="row"><button class="btn" id="btnTaksir" disabled>Taksir harga pasar</button></div>
+        <p class="note" id="catatanEks" role="status"></p>
+      </div>
+    </div>
+    <div aria-live="polite">
+      <div class="step"><i>3</i><h3>Taksiran harga pasar</h3></div>
+      <div id="hasil"><div class="empty"><div class="big">Rp —</div><p>Hasil taksiran muncul di sini setelah barang dikenali. Coba klik salah satu contoh iklan.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ringkas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0 0}
+.ringkas b{font-size:17px}
+.harga{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:56px;padding-left:14px}
+.harga span{font-weight:800;font-size:18px}.harga input{border:0;background:transparent;min-height:54px;font-size:22px;font-weight:800;width:100%;padding:0 12px;outline:none}
+.vonis{border-radius:22px;padding:clamp(18px,3vw,28px);color:#fff;background:var(--vc)}
+.vonis.murah{--vc:var(--murah)}.vonis.wajar{--vc:var(--ok)}.vonis.mahal{--vc:var(--mahal)}
+:root[data-theme=dark] .vonis,.vonis{color:light-dark(#fff,#16130f)}
+.vonis .lbl{font-size:clamp(36px,6vw,56px);font-weight:800;letter-spacing:-.025em;line-height:1}
+.vonis .rasio{font-weight:700;margin-top:6px}
+.vonis p{margin:10px 0 0;font-weight:500}
+.mini{margin-top:16px}
+.mini .ruler .track{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.mini .ruler .band{background:var(--ink)}.mini .ruler .med{background:var(--ink)}.mini .ruler .dot{background:var(--bg);border-color:var(--ink)}
+.mini .ruler .lbl,.mini .ruler .med span{color:var(--ink)}
+.risk{list-style:none;padding:0;margin:10px 0 0}
+.risk li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.risk li .badge{flex:none;min-width:58px;text-align:center}
+.cek{list-style:none;padding:0;margin:8px 0 0}.cek li{padding:6px 0 6px 30px;position:relative}.cek li::before{content:"";position:absolute;left:4px;top:10px;width:14px;height:14px;border:2px solid var(--ink);border-radius:4px}
+.aiout{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 14px;white-space:pre-wrap}
+.tags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.tags3{grid-template-columns:minmax(0,1fr)}}
+.t3{position:relative;background:var(--tag);color:var(--tagink);border-radius:16px;padding:14px 14px 14px 36px}
+.t3::before{content:"";position:absolute;left:12px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg)}
+.t3.dark{background:var(--tagink);color:var(--tag)}.t3.dark::before{background:var(--tag)}
+.t3 small{display:block;font-size:12px;font-weight:800;opacity:.8}.t3 b{font-size:clamp(20px,2.6vw,26px);font-weight:800;white-space:nowrap}
+.t3 span{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+.tawaran{list-style:none;padding:0;margin:10px 0 0}
+.tawaran li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tawaran li>span{flex:1 1 240px}.tawaran li button{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;min-height:44px;padding:0 6px;text-decoration:underline}
+
+.gbeli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"harga hasil" "cek hasil";grid-template-rows:auto 1fr;gap:16px clamp(18px,3vw,36px);align-items:start;margin-top:18px}
+.gbeli .kh{grid-area:harga}.gbeli #beliHasil{grid-area:hasil}.gbeli .kc{grid-area:cek}
+@media(max-width:880px){.gbeli{grid-template-columns:minmax(0,1fr);grid-template-areas:"harga" "hasil" "cek"}}
+pre.tpl{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px 14px;font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;margin:10px 0 0}
+</style>
+<section id="v-mode-beli" class="view wrap" hidden aria-labelledby="h-beli">
+  <h2 id="h-beli">Mode Beli — layak dibeli di harga ini?</h2>
+  <p class="lead">Masukkan harga yang ditawarkan penjual. ByeMakelar membandingkannya dengan taksiran untuk unit tersebut dan menandai hal yang perlu diwaspadai.</p>
+  <div id="beliKosong" class="empty" style="margin-top:18px"><div class="big">Belum ada barang</div><p>Kenali barang dulu di <a href="#cek">Cek Harga</a>, atau coba contoh: <button class="chip" type="button" data-demo="beli">iPhone 15 128GB "second" Rp7,18 jt</button></p></div>
+  <div id="beliIsi" hidden>
+    <div class="ringkas"><span>Barang: <b id="beliBarang"></b></span><a href="#cek">Ubah barang</a></div>
+    <div class="gbeli">
+      <div class="card kh">
+        <label class="lb" for="hargaTawar" style="font-weight:700">Harga tawaran penjual</label>
+        <div class="harga" style="margin-top:6px"><span>Rp</span><input id="hargaTawar" inputmode="numeric" autocomplete="off" placeholder="6.800.000"></div>
+        <p class="note">Diisi otomatis bila harga tertulis di iklan. Detail unit (asal, baterai, kelengkapan, minus) diambil dari langkah 2 Cek Harga.</p>
+        <div class="row"><button class="btn" id="btnNilai">Nilai harga</button></div>
+      </div>
+      <div id="beliHasil" aria-live="polite"></div>
+      <div class="card kc">
+        <h3>Sebelum transfer</h3>
+        <ul class="cek">
+          <li>Utamakan COD atau bertemu di tempat ramai; cek fisik dan fungsi.</li>
+          <li>Cek IMEI di situs Kemenperin (imei.kemenperin.go.id) dan pastikan sinyal kartu SIM Anda masuk.</li>
+          <li>Pastikan akun iCloud/Google sudah keluar dan tidak terkunci.</li>
+          <li>Jangan transfer penuh sebelum barang dicek. Bila online, pakai fitur bayar aman marketplace.</li>
+          <li>Simpan bukti percakapan dan pembayaran.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-mode-jual" class="view wrap" hidden aria-labelledby="h-jual">
+  <h2 id="h-jual">Mode Jual — pasang harga berapa?</h2>
+  <p class="lead">ByeMakelar menyarankan harga pasang, target, dan batas bawah negosiasi untuk unit Anda, lalu menilai setiap tawaran pembeli.</p>
+  <div id="jualKosong" class="empty" style="margin-top:18px"><div class="big">Belum ada barang</div><p>Kenali barang dulu di <a href="#cek">Cek Harga</a>, atau coba contoh: <button class="chip" type="button" data-demo="jual">MacBook Air M1 8/256, BH 82%</button></p></div>
+  <div id="jualIsi" hidden>
+    <div class="ringkas"><span>Barang Anda: <b id="jualBarang"></b></span><a href="#cek">Ubah barang</a></div>
+    <div id="jualHasil" style="margin-top:18px" aria-live="polite"></div>
+    <div class="grid" style="margin-top:20px">
+      <div class="card">
+        <h3>Tawaran pembeli</h3>
+        <label class="note" for="hargaPembeli" style="display:block">Masukkan setiap tawaran yang masuk</label>
+        <div class="row" style="margin-top:6px"><div class="harga" style="flex:1 1 220px"><span>Rp</span><input id="hargaPembeli" inputmode="numeric" autocomplete="off" placeholder="5.500.000"></div><button class="btn" id="btnTambahTawar">Nilai tawaran</button></div>
+        <ul class="tawaran" id="daftarTawar"></ul>
+      </div>
+      <div class="card">
+        <h3>Teks iklan siap tempel</h3>
+        <pre class="tpl" id="tplIklan"></pre>
+        <div class="row"><button class="btn alt" id="btnSalinIklan">Salin teks</button><span class="note" id="infoSalin" role="status"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-riwayat" class="view wrap" hidden aria-labelledby="h-riwayat">
+  <h2 id="h-riwayat">Riwayat taksiran</h2>
+  <p class="lead">Sepuluh taksiran terakhir disimpan di peramban ini saja (tidak dikirim ke mana pun). Klik untuk membuka lagi.</p>
+  <div class="row"><button class="btn alt" id="btnHapusRiwayat">Hapus riwayat</button></div>
+  <div class="scroll" style="margin-top:12px"><table class="stack" id="tRiwayat"><thead><tr><th>Waktu</th><th>Barang</th><th class="n">Rentang wajar</th><th>Keyakinan</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 6px}
+@media(max-width:820px){.sum{grid-template-columns:minmax(0,1fr)}}
+.sum .card b{font-size:clamp(30px,4vw,42px);font-weight:800;display:block;line-height:1}
+.sum2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.sum2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-pengujian" class="view wrap" hidden aria-labelledby="h-uji">
+  <h2 id="h-uji">Pengujian</h2>
+  <p class="lead">Tiga pengujian dijalankan langsung oleh mesin yang sama dengan halaman Cek Harga, Mode Beli, dan Mode Jual. Hasil yang belum berhasil ikut dilaporkan.</p>
+  <div class="row"><button class="btn" id="btnUji">Jalankan ulang pengujian</button><button class="btn alt" id="btnSalinUji">Salin hasil</button><span class="note" id="infoUji" role="status"></span></div>
+  <div class="sum" id="ringkasUji"></div>
+  <h3 style="margin-top:26px">Perbandingan dengan versi UTS (v0.5)</h3>
+  <div class="scroll"><table id="tBanding"><thead><tr><th>Pengujian</th><th>v0.5 (UTS)</th><th>v1.0 (sekarang)</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:28px">Uji 1 — Ekstraksi spesifikasi dari 10 judul iklan nyata (set baru)</h3>
+  <p class="note">Set B berisi 10 judul iklan OLX &amp; Tokopedia yang berbeda dari set UTS. Lulus bila merek, model, dan varian benar. Target: minimal 8 dari 10. Set A (UTS) dijalankan ulang sebagai uji regresi.</p>
+  <div class="scroll"><table class="stack" id="tUji1"><thead><tr><th>ID</th><th>Teks iklan</th><th>Seharusnya</th><th>Hasil sistem</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <details><summary>Uji regresi set A (UTS)</summary><div class="scroll"><table class="stack" id="tUji1a"><thead><tr><th>ID</th><th>Teks iklan</th><th>Seharusnya</th><th>Hasil sistem</th><th>Status</th></tr></thead><tbody></tbody></table></div></details>
+  <h3 style="margin-top:30px">Uji 2 — Akurasi taksiran harga 10 barang</h3>
+  <p class="note">Harga acuan = rata-rata 3–7 iklan publik yang <b>tidak</b> dimasukkan ke basis data (sama dengan UTS, sebagai uji regresi). Lulus bila acuan berada di rentang taksiran atau selisih median ≤ 15%.</p>
+  <div class="scroll"><table class="stack" id="tUji2"><thead><tr><th>ID</th><th>Barang (bekas)</th><th class="n">Acuan iklan</th><th class="n">Rentang sistem</th><th class="n">Median</th><th class="n">Selisih</th><th>Keyakinan</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <details><summary>Lihat iklan yang dipakai sebagai acuan</summary><div id="daftarAcuan"></div></details>
+  <h3 style="margin-top:30px">Uji 3 — Penilaian harga (mode beli) &amp; mode jual</h3>
+  <p class="note">Sesuai rencana pengujian proposal: tawaran 40% di bawah, setara, dan 30% di atas harga pasar; tawaran pembeli di bawah batas bawah pada mode jual; ditambah dua iklan nyata yang diproses dari teks.</p>
+  <div class="scroll"><table class="stack" id="tUji3"><thead><tr><th>ID</th><th>Skenario</th><th>Seharusnya</th><th>Hasil</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:30px">Uji manual — tangkapan layar dengan AI</h3>
+  <p class="note">Pembacaan tangkapan layar memakai AI di Claude sehingga tidak bisa diuji otomatis di sini. Unggah 5 tangkapan layar iklan di halaman Cek Harga, lalu catat apakah merek, model, varian, dan harga terbaca benar.</p>
+</section>
+
+<section id="v-data-metode" class="view wrap" hidden aria-labelledby="h-data">
+  <h2 id="h-data">Data &amp; metode</h2>
+  <p class="lead">Semua harga pembanding berasal dari informasi yang dipublikasikan terbuka, dengan sumber dicantumkan. Tidak ada pengambilan data dari Facebook, dan tidak ada nama atau nomor penjual yang disimpan.</p>
+  <div class="sum sum2" id="ringkasData"></div>
+  <div class="grid" style="margin-top:8px">
+    <div class="card">
+      <h3>Cara kerja v1.0</h3>
+      <ol class="why">
+        <li><b>Ekstraksi</b>: normalisasi teks, pola model (iPhone, Galaxy, Redmi, seri laptop), cadangan kemiripan trigram untuk salah ketik, varian (termasuk angka tanpa satuan, mis. "256 inter"), kondisi, asal unit, baterai, kelengkapan, dan harga. Tangkapan layar dibaca AI di Claude lalu dipetakan ke katalog yang sama.</li>
+        <li><b>Taksiran</b>: data dengan model, varian, dan kondisi sama. Setiap titik diberi bobot kebaruan (turun setengah tiap 60 hari). Harga toko bekas dikoreksi −8% karena biasanya lebih tinggi daripada iklan perorangan. Pencilan dibuang (lebih dari 3× MAD dari median, bila data ≥ 5). Rentang wajar = kuartil berbobot 25–75%.</li>
+        <li><b>Cadangan varian</b>: bila varian belum punya data, dipakai varian lain dari model yang sama dengan penyesuaian ±10% per kelipatan penyimpanan; keyakinan diturunkan.</li>
+        <li><b>Tingkat keyakinan</b>: gabungan jumlah sumber, jumlah data ≤ 60 hari, dan lebar sebaran kuartil (Tinggi / Sedang / Rendah).</li>
+        <li><b>Penilaian tawaran</b>: dibandingkan dengan taksiran untuk unit itu (median × penyesuaian unit). &lt; 80% = Terlalu Murah, &gt; 115% = Kemahalan, di antaranya Wajar. Tanda bahaya diambil dari teks iklan dan harga.</li>
+        <li><b>Saran jual</b>: target = taksiran unit; harga pasang = maksimum (kuartil atas, target + 8%); batas bawah = maksimum (kuartil bawah, target − 10%).</li>
+      </ol>
+      <h3 style="margin-top:18px">Penyesuaian unit</h3>
+      <div class="scroll"><table><thead><tr><th>Kondisi unit</th><th class="n">Faktor</th></tr></thead><tbody>
+        <tr><td>iPhone resmi (iBox/garansi resmi)</td><td class="n">+15%</td></tr>
+        <tr><td>iPhone Bea Cukai</td><td class="n">+3%</td></tr>
+        <tr><td>iPhone internasional (inter)</td><td class="n">−20%</td></tr>
+        <tr><td>Kesehatan baterai 80–89% / di bawah 80%</td><td class="n">−3% / −6%</td></tr>
+        <tr><td>Fullset / hanya unit</td><td class="n">+2% / −4%</td></tr>
+        <tr><td>Ada minus atau kerusakan</td><td class="n">−15%</td></tr>
+      </tbody></table></div>
+      <p class="note">Faktor asal iPhone diturunkan dari rentang ex-iBox, ex-inter, dan umum iPhone 13/14 128GB (medcom.id, 3 Nov 2026). Faktor lain adalah perkiraan sederhana (mis. biaya ganti baterai) dan ditampilkan terbuka di setiap hasil.</p>
+      <h3 style="margin-top:18px">Keterbatasan</h3>
+      <ul class="why">
+        <li>Data laptop dan model lama masih sedikit atau berumur lebih dari 3 bulan; keyakinan ditampilkan rendah.</li>
+        <li>Iklan di marketplace bisa memuat harga yang tidak wajar; hasil adalah referensi, bukan harga pasti.</li>
+        <li>Pembacaan tangkapan layar hanya aktif saat dibuka di Claude.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Sumber data</h3><div class="scroll"><table id="tSumber" class="stack"><thead><tr><th>Sumber</th><th>Tanggal data</th><th class="n">Titik</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="v-tentang" class="view wrap" hidden aria-labelledby="h-tentang">
+  <h2 id="h-tentang">Tentang ByeMakelar</h2>
+  <p class="lead">Rancang Bangun Aplikasi ByeMakelar sebagai Sistem Penaksir Harga Pasar Berbasis AI pada Transaksi Jual Beli Barang di Media Sosial — Kelompok 7, IF702, Informatika PJJ S1.</p>
+  <div class="grid" style="margin-top:20px">
+    <div class="card">
+      <h3>Status MVP</h3>
+      <div class="scroll"><table><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>
+        <tr><td>F1 Input teks &amp; ekstraksi spesifikasi, bisa dikoreksi</td><td><span class="badge ok">Selesai</span></td></tr>
+        <tr><td>F1 Input tangkapan layar (AI di Claude)</td><td><span class="badge ok">Selesai</span><br><small class="note">aktif saat dibuka di Claude</small></td></tr>
+        <tr><td>F2 Rentang harga baru &amp; bekas, jumlah &amp; sumber data, tingkat keyakinan</td><td><span class="badge ok">Selesai</span></td></tr>
+        <tr><td>F3 Penilaian harga tawaran &amp; indikasi risiko</td><td><span class="badge ok">Selesai</span></td></tr>
+        <tr><td>F4 Saran harga jual &amp; analisis tawaran pembeli</td><td><span class="badge ok">Selesai</span></td></tr>
+      </tbody></table></div>
+      <h3 style="margin-top:18px">Perubahan dari v0.5</h3>
+      <ul class="why">
+        <li>Varian tanpa satuan GB dikenali; RAM ditebak dari varian paling umum bila tidak ditulis.</li>
+        <li>Bobot kebaruan data, koreksi harga toko, penyaring pencilan, cadangan varian, tingkat keyakinan.</li>
+        <li>Mode Beli, Mode Jual, riwayat (cache) taksiran, dan pembacaan tangkapan layar dengan AI.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tim</h3>
+      <ul class="why">
+        <li><b>Adi Tri Mukti</b> — ketua; arsitektur, mesin taksir, integrasi AI</li>
+        <li><b>Tolibin Arif</b> — antarmuka web &amp; UI/UX</li>
+        <li><b>Muhamad Nasyith Farid</b> — pengumpulan &amp; pembersihan data harga</li>
+        <li><b>Muhlis</b> — skenario uji, dokumentasi, video</li>
+      </ul>
+      <h3 style="margin-top:18px">Privasi &amp; etika</h3>
+      <ul class="why">
+        <li>Tangkapan layar hanya dikirim ke AI untuk dibaca dan tidak disimpan oleh ByeMakelar.</li>
+        <li>Riwayat tersimpan di peramban Anda sendiri.</li>
+        <li>Hasil adalah referensi dan "indikasi risiko", bukan tuduhan; ByeMakelar tidak melabeli penjual atau pembeli sebagai penipu.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:20px}
+footer .wrap{padding-block:18px;font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<footer><div class="wrap"><span>ByeMakelar v1.0 · data harga dikumpulkan 11 Des 2026</span><span>Referensi harga, bukan penilaian terhadap orang.</span></div></footer>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

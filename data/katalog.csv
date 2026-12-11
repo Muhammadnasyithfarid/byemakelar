@@ -1,0 +1,82 @@
+id,kategori,merek,nama,mode,storages,tahun
+iphone-se-2,ponsel,Apple,iPhone SE (2020),storage,64 128 256,2020
+iphone-se-3,ponsel,Apple,iPhone SE (2022),storage,64 128 256,2022
+iphone-11,ponsel,Apple,iPhone 11,storage,64 128 256,2019
+iphone-11-pro,ponsel,Apple,iPhone 11 Pro,storage,64 256 512,2019
+iphone-11-pro-max,ponsel,Apple,iPhone 11 Pro Max,storage,64 256 512,2019
+iphone-12-mini,ponsel,Apple,iPhone 12 mini,storage,64 128 256,2020
+iphone-12,ponsel,Apple,iPhone 12,storage,64 128 256,2020
+iphone-12-pro,ponsel,Apple,iPhone 12 Pro,storage,128 256 512,2020
+iphone-12-pro-max,ponsel,Apple,iPhone 12 Pro Max,storage,128 256 512,2020
+iphone-13-mini,ponsel,Apple,iPhone 13 mini,storage,128 256 512,2021
+iphone-13,ponsel,Apple,iPhone 13,storage,128 256 512,2021
+iphone-13-pro,ponsel,Apple,iPhone 13 Pro,storage,128 256 512 1024,2021
+iphone-13-pro-max,ponsel,Apple,iPhone 13 Pro Max,storage,128 256 512 1024,2021
+iphone-14,ponsel,Apple,iPhone 14,storage,128 256 512,2022
+iphone-14-plus,ponsel,Apple,iPhone 14 Plus,storage,128 256 512,2022
+iphone-14-pro,ponsel,Apple,iPhone 14 Pro,storage,128 256 512 1024,2022
+iphone-14-pro-max,ponsel,Apple,iPhone 14 Pro Max,storage,128 256 512 1024,2022
+iphone-15,ponsel,Apple,iPhone 15,storage,128 256 512,2023
+iphone-15-plus,ponsel,Apple,iPhone 15 Plus,storage,128 256 512,2023
+iphone-15-pro,ponsel,Apple,iPhone 15 Pro,storage,128 256 512 1024,2023
+iphone-15-pro-max,ponsel,Apple,iPhone 15 Pro Max,storage,256 512 1024,2023
+iphone-16e,ponsel,Apple,iPhone 16e,storage,128 256 512,2025
+iphone-16,ponsel,Apple,iPhone 16,storage,128 256 512,2024
+iphone-16-plus,ponsel,Apple,iPhone 16 Plus,storage,128 256 512,2024
+iphone-16-pro,ponsel,Apple,iPhone 16 Pro,storage,128 256 512 1024,2024
+iphone-16-pro-max,ponsel,Apple,iPhone 16 Pro Max,storage,256 512 1024,2024
+iphone-17e,ponsel,Apple,iPhone 17e,storage,128 256 512,2026
+iphone-17,ponsel,Apple,iPhone 17,storage,256 512,2025
+iphone-air,ponsel,Apple,iPhone Air,storage,128 256 512 1024,2025
+iphone-17-pro,ponsel,Apple,iPhone 17 Pro,storage,256 512 1024,2025
+iphone-17-pro-max,ponsel,Apple,iPhone 17 Pro Max,storage,256 512 1024 2048,2025
+iphone-18-pro,ponsel,Apple,iPhone 18 Pro,storage,256 512 1024 2048,2026
+iphone-18-pro-max,ponsel,Apple,iPhone 18 Pro Max,storage,256 512 1024 2048,2026
+galaxy-a26,ponsel,Samsung,Galaxy A26 5G,ram_storage,64 128 256 512,2025
+galaxy-a35,ponsel,Samsung,Galaxy A35 5G,ram_storage,64 128 256 512,2024
+galaxy-a37,ponsel,Samsung,Galaxy A37 5G,ram_storage,64 128 256 512,2026
+galaxy-a55,ponsel,Samsung,Galaxy A55 5G,ram_storage,64 128 256 512,2024
+galaxy-a56,ponsel,Samsung,Galaxy A56 5G,ram_storage,64 128 256 512,2025
+galaxy-a57,ponsel,Samsung,Galaxy A57 5G,ram_storage,64 128 256 512,2026
+galaxy-s20-ultra,ponsel,Samsung,Galaxy S20 Ultra,ram_storage,64 128 256 512,2020
+galaxy-s21-ultra,ponsel,Samsung,Galaxy S21 Ultra,ram_storage,64 128 256 512,2021
+galaxy-s22-ultra,ponsel,Samsung,Galaxy S22 Ultra,ram_storage,64 128 256 512,2022
+galaxy-s23-ultra,ponsel,Samsung,Galaxy S23 Ultra,ram_storage,64 128 256 512,2023
+galaxy-s24,ponsel,Samsung,Galaxy S24,ram_storage,64 128 256 512,2024
+galaxy-s24-ultra,ponsel,Samsung,Galaxy S24 Ultra,ram_storage,64 128 256 512,2024
+galaxy-s25-fe,ponsel,Samsung,Galaxy S25 FE,ram_storage,64 128 256 512,2025
+galaxy-s25-ultra,ponsel,Samsung,Galaxy S25 Ultra,ram_storage,64 128 256 512,2025
+galaxy-s26-fe,ponsel,Samsung,Galaxy S26 FE,ram_storage,64 128 256 512,2026
+galaxy-s26,ponsel,Samsung,Galaxy S26,ram_storage,64 128 256 512,2026
+galaxy-s26-ultra,ponsel,Samsung,Galaxy S26 Ultra,ram_storage,64 128 256 512,2026
+galaxy-z-fold5,ponsel,Samsung,Galaxy Z Fold5,ram_storage,64 128 256 512,2023
+galaxy-z-flip7,ponsel,Samsung,Galaxy Z Flip7,ram_storage,64 128 256 512,2025
+redmi-12,ponsel,Xiaomi,Redmi 12,ram_storage,64 128 256 512,2023
+redmi-13c,ponsel,Xiaomi,Redmi 13C,ram_storage,64 128 256 512,2023
+redmi-14c,ponsel,Xiaomi,Redmi 14C,ram_storage,64 128 256 512,2024
+redmi-15,ponsel,Xiaomi,Redmi 15,ram_storage,64 128 256 512,2025
+redmi-note-12,ponsel,Xiaomi,Redmi Note 12,ram_storage,64 128 256 512,2023
+redmi-note-13,ponsel,Xiaomi,Redmi Note 13,ram_storage,64 128 256 512,2024
+redmi-note-13-5g,ponsel,Xiaomi,Redmi Note 13 5G,ram_storage,64 128 256 512,2024
+redmi-note-13-pro,ponsel,Xiaomi,Redmi Note 13 Pro,ram_storage,64 128 256 512,2024
+redmi-note-13-pro-5g,ponsel,Xiaomi,Redmi Note 13 Pro 5G,ram_storage,64 128 256 512,2024
+redmi-note-13-pro-plus,ponsel,Xiaomi,Redmi Note 13 Pro+ 5G,ram_storage,64 128 256 512,2024
+redmi-note-14,ponsel,Xiaomi,Redmi Note 14,ram_storage,64 128 256 512,2025
+redmi-note-14-5g,ponsel,Xiaomi,Redmi Note 14 5G,ram_storage,64 128 256 512,2025
+redmi-note-14-pro-5g,ponsel,Xiaomi,Redmi Note 14 Pro 5G,ram_storage,64 128 256 512,2025
+redmi-note-14-pro-plus,ponsel,Xiaomi,Redmi Note 14 Pro+ 5G,ram_storage,64 128 256 512,2025
+redmi-note-15,ponsel,Xiaomi,Redmi Note 15,ram_storage,64 128 256 512,2026
+redmi-note-15-5g,ponsel,Xiaomi,Redmi Note 15 5G,ram_storage,64 128 256 512,2026
+macbook-air-m1,laptop,Apple,MacBook Air M1 (2020),none,,2020
+macbook-air-m2,laptop,Apple,MacBook Air M2 (2022),none,,2022
+macbook-pro-m1,laptop,Apple,MacBook Pro 13 M1 (2020),none,,2020
+asus-tuf-a15,laptop,ASUS,ASUS TUF Gaming A15,none,,2023
+asus-tuf-f15,laptop,ASUS,ASUS TUF Gaming F15,none,,2023
+asus-vivobook-16x,laptop,ASUS,ASUS Vivobook 16X,none,,2023
+acer-nitro-v15,laptop,Acer,Acer Nitro V 15,none,,2023
+hp-victus-15,laptop,HP,HP Victus 15,none,,2023
+lenovo-ideapad-gaming-3,laptop,Lenovo,Lenovo IdeaPad Gaming 3,none,,2022
+lenovo-ideapad-slim-3,laptop,Lenovo,Lenovo IdeaPad Slim 3,none,,2024
+lenovo-loq-15,laptop,Lenovo,Lenovo LOQ 15,none,,2024
+msi-thin-a15,laptop,MSI,MSI Thin A15,none,,2023
+axioo-pongo-725,laptop,Axioo,Axioo Pongo 725,none,,2023

@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ByeMakelar v1.0</title>
+<meta name="claude:search" content="Aplikasi web ByeMakelar versi 1.0 untuk menaksir harga pasar ponsel dan laptop sebelum jual beli di media sosial. Pengguna menempelkan iklan atau mengunggah tangkapan layar, lalu mendapat rentang harga wajar, penilaian harga tawaran (terlalu murah, wajar, kemahalan) dengan tanda bahaya, serta saran harga jual dan batas bawah negosiasi. Tampilan bernuansa label harga kuning dengan penggaris harga, riwayat, dan halaman pengujian otomatis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: teman yang paham harga pasar — lugas, hangat, tidak menggurui
+   IDEA: label harga kuning di lapak + penggaris harga
+   PICTURE: hasil berupa label harga dengan penggaris rentang harga, titik data, dan pin harga tawaran
+   COLOUR and TYPE: kuning label #FFD23F, tinta #16130F, biru aksi #1F4DFF; Plus Jakarta Sans (huruf rancangan Jakarta)
+   LAYOUT: pita kuning di atas, dua kolom (iklan | label harga) yang menumpuk di bawah 880px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#16130f,#f4f1ea);--muted:light-dark(#5f5a52,#b4ada2);--line:light-dark(#e6e1d6,#2e2b27);--soft:light-dark(#f7f4ed,#1c1a18);--card:light-dark(#ffffff,#181715);--tag:#ffd23f;--tagink:#16130f;--blue:light-dark(#1f4dff,#9db2ff);--ok:light-dark(#0b7a53,#5fd6a8);--warn:light-dark(#a44a06,#fbbf24);--bad:light-dark(#b42318,#ff8f80);--murah:light-dark(#c2410c,#fb923c);--mahal:light-dark(#9f1239,#fb7185)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.01em}h3{font-size:18px;font-weight:700}
+a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--tag);color:var(--tagink)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:18px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.logo b{font-size:26px;font-weight:800;letter-spacing:-.02em}.logo b span{font-weight:500}
+.tagline{font-weight:600;font-size:15px;margin-right:auto}
+.ver{font-size:13px;font-weight:700;border:2px solid var(--tagink);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.ver i{font-style:normal;font-weight:600}
+.tabs{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+.tabs .n{font-size:11px;font-weight:800;background:var(--soft);border-radius:6px;padding:1px 6px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#cek" aria-label="ByeMakelar beranda">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h12.3a4 4 0 0 1 2.8 1.2l12.7 12.7a4 4 0 0 1 0 5.6L23.1 36.2a4 4 0 0 1-5.6 0L5.2 23.5A4 4 0 0 1 4 20.7Z" fill="#16130f"/><circle cx="12" cy="12" r="3" fill="#ffd23f"/><path d="M15 25l5-5m-2 7 9-9" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/></svg>
+      <b>Bye<span>Makelar</span></b>
+    </a>
+    <div class="tagline">Cek harga wajar sebelum transfer.</div>
+    <div class="ver" id="verChip">v1.0 <i id="aiChip">· mode lokal</i></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Menu">
+  <div class="wrap">
+    <a href="#cek">Cek Harga</a>
+    <a href="#mode-beli">Mode Beli</a>
+    <a href="#mode-jual">Mode Jual</a>
+    <a href="#riwayat">Riwayat <span class="n" id="nRiwayat">0</span></a>
+    <a href="#pengujian">Pengujian</a>
+    <a href="#data-metode">Data &amp; Metode</a>
+    <a href="#tentang">Tentang</a>
+  </div>
+</nav>
+
+<style>
+.view{padding-block:clamp(22px,3.5vw,44px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.step{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.step i{font-style:normal;font-weight:800;width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px}
+.lead{color:var(--muted);margin:6px 0 0;max-width:62ch}
+textarea{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);font-size:16px;line-height:1.45}
+textarea:focus{border-color:var(--ink);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:36px;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.ai{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{margin-top:14px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.drop b{color:var(--ink)}.drop.aktif{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.drop img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.drop label.btn{display:inline-flex;align-items:center}
+.drop .isi{flex:1 1 220px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:4px}
+@media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+.f label,.f .lb{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.f select,.f input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.f input[type=checkbox]{width:22px;min-height:22px;height:22px}
+.cbx{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:600}
+.st{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.st.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.st.as{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.st.no{color:var(--muted);background:var(--soft)}
+.st.ed{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;min-height:46px}
+.seg button{flex:1;border:0;background:var(--bg);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{font-size:13px;background:var(--soft);border-radius:8px;padding:4px 9px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:8px;border:1.5px solid var(--line);font-weight:800}details[open]>summary::before{content:"\2212"}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px}
+.badge.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.badge.mid{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.why{margin:10px 0 0;padding-left:18px}.why li{margin:4px 0}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;font-weight:700;color:var(--muted);font-size:12px}.stack td:empty{display:none}td.n{text-align:start}}
+/* label harga & penggaris */
+.tagcard{position:relative;background:var(--tag);color:var(--tagink);border-radius:22px;padding:clamp(18px,3vw,30px);padding-left:clamp(48px,6vw,64px);box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -24px rgba(0,0,0,.45)}
+.tagcard::before{content:"";position:absolute;left:18px;top:28px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.tagcard .what{font-weight:700;font-size:15px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tagcard .big{font-size:clamp(34px,5.4vw,52px);font-weight:800;letter-spacing:-.025em;line-height:1.02;margin:8px 0 4px;white-space:nowrap}
+.tagcard .sub{font-weight:600}
+.yk{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--tagink);color:var(--tag)}
+.ruler{position:relative;height:84px;margin:22px 4px 4px}
+.ruler .track{position:absolute;left:0;right:0;top:40px;height:6px;border-radius:3px;background:rgba(22,19,15,.18)}
+.ruler .band{position:absolute;top:32px;height:22px;border-radius:6px;background:var(--tagink)}
+.ruler .dot{position:absolute;top:37px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--tag);border:2px solid var(--tagink)}
+.ruler .med{position:absolute;top:20px;height:46px;width:3px;margin-left:-1.5px;background:var(--tagink)}
+.ruler .med span{position:absolute;top:-4px;left:8px;font-size:12px;font-weight:800;white-space:nowrap}
+.ruler .pin{position:absolute;top:0;width:0;height:64px}
+.ruler .pin::after{content:"";position:absolute;left:-2px;top:14px;width:4px;height:50px;background:var(--pin,#1f4dff);border-radius:2px}
+.ruler .pin span{position:absolute;top:-6px;transform:translateX(-50%);background:var(--pin,#1f4dff);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.ruler .lbl{position:absolute;top:66px;font-size:12px;font-weight:700;white-space:nowrap}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.tri div{background:rgba(255,255,255,.55);border-radius:12px;padding:10px 12px}
+.tri small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.tri b{font-size:clamp(16px,2vw,20px);white-space:nowrap}
+@media(max-width:560px){.tri{grid-template-columns:minmax(0,1fr)}.tri div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}}
+.meta{margin-top:14px;font-size:14px;font-weight:600}
+.empty{border:2px dashed var(--line);border-radius:22px;padding:28px;color:var(--muted)}
+.empty .big{font-size:clamp(30px,4.6vw,44px);font-weight:800;color:var(--line);letter-spacing:-.02em}
+.other{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.info{margin-top:12px;border-left:4px solid var(--tagink);background:rgba(255,255,255,.5);border-radius:0 10px 10px 0;padding:8px 12px;font-size:14px;font-weight:600}
+.lanjut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:520px){.lanjut{grid-template-columns:minmax(0,1fr)}}
+.lanjut a{display:block;border:1.5px solid var(--ink);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;font-weight:700}
+.lanjut a small{display:block;font-weight:500;color:var(--muted)}
+</style>
+<main>
+<section id="v-cek" class="view wrap" aria-labelledby="h-cek">
+  <h2 id="h-cek">Berapa harga wajarnya?</h2>
+  <p class="lead">Tempel iklan atau unggah tangkapan layarnya. ByeMakelar mengenali barangnya, membandingkannya dengan data harga publik, lalu membantu Anda menilai tawaran atau menentukan harga jual.</p>
+  <div class="grid" style="margin-top:22px">
+    <div>
+      <div class="card">
+        <div class="step"><i>1</i><h3>Tempel iklan atau unggah tangkapan layar</h3></div>
+        <label for="iklan" class="note" style="display:block;margin:0 0 6px">Judul atau deskripsi iklan (nama/nomor penjual tidak perlu)</label>
+        <textarea id="iklan" placeholder="Contoh: jual iPhone 13 128GB ex iBox, BH 87%, fullset, mulus. Harga 6,8jt nego tipis"></textarea>
+        <div class="chips" id="contoh" aria-label="Contoh iklan"></div>
+        <div class="row"><button class="btn" id="btnEkstrak">Kenali barang</button><button class="btn ai" id="btnAiTeks" hidden>Kenali dengan AI</button><button class="btn alt" id="btnBersih">Kosongkan</button></div>
+        <div class="drop" id="drop">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M5 18l5-5 3 3 3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <img id="pratinjau" alt="Pratinjau tangkapan layar" hidden>
+          <span class="isi" id="dropTeks"><b>Tangkapan layar iklan</b> — dibaca oleh AI. Fitur ini aktif saat ByeMakelar dibuka di Claude; di tempat lain gunakan teks.</span>
+          <label class="btn alt" for="fileShot" id="lblShot" hidden>Pilih gambar</label>
+          <input type="file" id="fileShot" accept="image/png,image/jpeg,image/webp" hidden>
+          <button class="btn ai" id="btnAiGambar" hidden>Baca dengan AI</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px" id="kartuSpek">
+        <div class="step"><i>2</i><h3>Periksa &amp; koreksi hasil</h3></div>
+        <div class="fields">
+          <div class="f"><label for="fMerek">Merek <span class="st no" id="sMerek">belum ada</span></label><select id="fMerek"></select></div>
+          <div class="f"><label for="fModel">Model <span class="st no" id="sModel">belum ada</span></label><select id="fModel"></select></div>
+          <div class="f"><label for="fVarian">Varian <span class="st no" id="sVarian">belum ada</span></label><select id="fVarian"></select></div>
+          <div class="f"><span class="lb">Kondisi <span class="st no" id="sKondisi">belum ada</span></span>
+            <div class="seg" role="group" aria-label="Kondisi"><button type="button" data-k="bekas" aria-pressed="true">Bekas</button><button type="button" data-k="baru" aria-pressed="false">Baru</button></div></div>
+        </div>
+        <details id="detailUnit"><summary>Detail unit (untuk Mode Beli &amp; Mode Jual)</summary>
+          <div class="fields">
+            <div class="f"><label for="fAsal">Asal unit</label><select id="fAsal"><option value="">Tidak diketahui</option><option value="resmi">Resmi (iBox / garansi resmi)</option><option value="bc">Bea Cukai</option><option value="inter">Internasional (inter)</option></select></div>
+            <div class="f"><label for="fBh">Kesehatan baterai (%)</label><input id="fBh" type="number" inputmode="numeric" min="50" max="100" placeholder="mis. 87"></div>
+            <div class="f"><label for="fLengkap">Kelengkapan</label><select id="fLengkap"><option value="">Tidak disebut</option><option value="fullset">Fullset (dus &amp; aksesori)</option><option value="unit saja">Hanya unit</option></select></div>
+            <div class="f"><span class="lb">Kerusakan</span><label class="cbx"><input type="checkbox" id="fMinus"> Ada minus / kerusakan</label></div>
+          </div>
+        </details>
+        <div class="extra" id="extra"></div>
+        <div class="row"><button class="btn" id="btnTaksir" disabled>Taksir harga pasar</button></div>
+        <p class="note" id="catatanEks" role="status"></p>
+      </div>
+    </div>
+    <div aria-live="polite">
+      <div class="step"><i>3</i><h3>Taksiran harga pasar</h3></div>
+      <div id="hasil"><div class="empty"><div class="big">Rp —</div><p>Hasil taksiran muncul di sini setelah barang dikenali. Coba klik salah satu contoh iklan.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ringkas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:18px 0 0}
+.ringkas b{font-size:17px}
+.harga{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:56px;padding-left:14px}
+.harga span{font-weight:800;font-size:18px}.harga input{border:0;background:transparent;min-height:54px;font-size:22px;font-weight:800;width:100%;padding:0 12px;outline:none}
+.vonis{border-radius:22px;padding:clamp(18px,3vw,28px);color:#fff;background:var(--vc)}
+.vonis.murah{--vc:var(--murah)}.vonis.wajar{--vc:var(--ok)}.vonis.mahal{--vc:var(--mahal)}
+:root[data-theme=dark] .vonis,.vonis{color:light-dark(#fff,#16130f)}
+.vonis .lbl{font-size:clamp(36px,6vw,56px);font-weight:800;letter-spacing:-.025em;line-height:1}
+.vonis .rasio{font-weight:700;margin-top:6px}
+.vonis p{margin:10px 0 0;font-weight:500}
+.mini{margin-top:16px}
+.mini .ruler .track{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.mini .ruler .band{background:var(--ink)}.mini .ruler .med{background:var(--ink)}.mini .ruler .dot{background:var(--bg);border-color:var(--ink)}
+.mini .ruler .lbl,.mini .ruler .med span{color:var(--ink)}
+.risk{list-style:none;padding:0;margin:10px 0 0}
+.risk li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.risk li .badge{flex:none;min-width:58px;text-align:center}
+.cek{list-style:none;padding:0;margin:8px 0 0}.cek li{padding:6px 0 6px 30px;position:relative}.cek li::before{content:"";position:absolute;left:4px;top:10px;width:14px;height:14px;border:2px solid var(--ink);border-radius:4px}
+.aiout{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 14px;white-space:pre-wrap}
+.tags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.tags3{grid-template-columns:minmax(0,1fr)}}
+.t3{position:relative;background:var(--tag);color:var(--tagink);border-radius:16px;padding:14px 14px 14px 36px}
+.t3::before{content:"";position:absolute;left:12px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg)}
+.t3.dark{background:var(--tagink);color:var(--tag)}.t3.dark::before{background:var(--tag)}
+.t3 small{display:block;font-size:12px;font-weight:800;opacity:.8}.t3 b{font-size:clamp(20px,2.6vw,26px);font-weight:800;white-space:nowrap}
+.t3 span{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+.tawaran{list-style:none;padding:0;margin:10px 0 0}
+.tawaran li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tawaran li>span{flex:1 1 240px}.tawaran li button{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;min-height:44px;padding:0 6px;text-decoration:underline}
+
+.gbeli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"harga hasil" "cek hasil";grid-template-rows:auto 1fr;gap:16px clamp(18px,3vw,36px);align-items:start;margin-top:18px}
+.gbeli .kh{grid-area:harga}.gbeli #beliHasil{grid-area:hasil}.gbeli .kc{grid-area:cek}
+@media(max-width:880px){.gbeli{grid-template-columns:minmax(0,1fr);grid-template-areas:"harga" "hasil" "cek"}}
+pre.tpl{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px 14px;font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;margin:10px 0 0}
+</style>
+<section id="v-mode-beli" class="view wrap" hidden aria-labelledby="h-beli">
+  <h2 id="h-beli">Mode Beli — layak dibeli di harga ini?</h2>
+  <p class="lead">Masukkan harga yang ditawarkan penjual. ByeMakelar membandingkannya dengan taksiran untuk unit tersebut dan menandai hal yang perlu diwaspadai.</p>
+  <div id="beliKosong" class="empty" style="margin-top:18px"><div class="big">Belum ada barang</div><p>Kenali barang dulu di <a href="#cek">Cek Harga</a>, atau coba contoh: <button class="chip" type="button" data-demo="beli">iPhone 15 128GB "second" Rp7,18 jt</button></p></div>
+  <div id="beliIsi" hidden>
+    <div class="ringkas"><span>Barang: <b id="beliBarang"></b></span><a href="#cek">Ubah barang</a></div>
+    <div class="gbeli">
+      <div class="card kh">
+        <label class="lb" for="hargaTawar" style="font-weight:700">Harga tawaran penjual</label>
+        <div class="harga" style="margin-top:6px"><span>Rp</span><input id="hargaTawar" inputmode="numeric" autocomplete="off" placeholder="6.800.000"></div>
+        <p class="note">Diisi otomatis bila harga tertulis di iklan. Detail unit (asal, baterai, kelengkapan, minus) diambil dari langkah 2 Cek Harga.</p>
+        <div class="row"><button class="btn" id="btnNilai">Nilai harga</button></div>
+      </div>
+      <div id="beliHasil" aria-live="polite"></div>
+      <div class="card kc">
+        <h3>Sebelum transfer</h3>
+        <ul class="cek">
+          <li>Utamakan COD atau bertemu di tempat ramai; cek fisik dan fungsi.</li>
+          <li>Cek IMEI di situs Kemenperin (imei.kemenperin.go.id) dan pastikan sinyal kartu SIM Anda masuk.</li>
+          <li>Pastikan akun iCloud/Google sudah keluar dan tidak terkunci.</li>
+          <li>Jangan transfer penuh sebelum barang dicek. Bila online, pakai fitur bayar aman marketplace.</li>
+          <li>Simpan bukti percakapan dan pembayaran.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-mode-jual" class="view wrap" hidden aria-labelledby="h-jual">
+  <h2 id="h-jual">Mode Jual — pasang harga berapa?</h2>
+  <p class="lead">ByeMakelar menyarankan harga pasang, target, dan batas bawah negosiasi untuk unit Anda, lalu menilai setiap tawaran pembeli.</p>
+  <div id="jualKosong" class="empty" style="margin-top:18px"><div class="big">Belum ada barang</div><p>Kenali barang dulu di <a href="#cek">Cek Harga</a>, atau coba contoh: <button class="chip" type="button" data-demo="jual">MacBook Air M1 8/256, BH 82%</button></p></div>
+  <div id="jualIsi" hidden>
+    <div class="ringkas"><span>Barang Anda: <b id="jualBarang"></b></span><a href="#cek">Ubah barang</a></div>
+    <div id="jualHasil" style="margin-top:18px" aria-live="polite"></div>
+    <div class="grid" style="margin-top:20px">
+      <div class="card">
+        <h3>Tawaran pembeli</h3>
+        <label class="note" for="hargaPembeli" style="display:block">Masukkan setiap tawaran yang masuk</label>
+        <div class="row" style="margin-top:6px"><div class="harga" style="flex:1 1 220px"><span>Rp</span><input id="hargaPembeli" inputmode="numeric" autocomplete="off" placeholder="5.500.000"></div><button class="btn" id="btnTambahTawar">Nilai tawaran</button></div>
+        <ul class="tawaran" id="daftarTawar"></ul>
+      </div>
+      <div class="card">
+        <h3>Teks iklan siap tempel</h3>
+        <pre class="tpl" id="tplIklan"></pre>
+        <div class="row"><button class="btn alt" id="btnSalinIklan">Salin teks</button><span class="note" id="infoSalin" role="status"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-riwayat" class="view wrap" hidden aria-labelledby="h-riwayat">
+  <h2 id="h-riwayat">Riwayat taksiran</h2>
+  <p class="lead">Sepuluh taksiran terakhir disimpan di peramban ini saja (tidak dikirim ke mana pun). Klik untuk membuka lagi.</p>
+  <div class="row"><button class="btn alt" id="btnHapusRiwayat">Hapus riwayat</button></div>
+  <div class="scroll" style="margin-top:12px"><table class="stack" id="tRiwayat"><thead><tr><th>Waktu</th><th>Barang</th><th class="n">Rentang wajar</th><th>Keyakinan</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 6px}
+@media(max-width:820px){.sum{grid-template-columns:minmax(0,1fr)}}
+.sum .card b{font-size:clamp(30px,4vw,42px);font-weight:800;display:block;line-height:1}
+.sum2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.sum2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-pengujian" class="view wrap" hidden aria-labelledby="h-uji">
+  <h2 id="h-uji">Pengujian</h2>
+  <p class="lead">Tiga pengujian dijalankan langsung oleh mesin yang sama dengan halaman Cek Harga, Mode Beli, dan Mode Jual. Hasil yang belum berhasil ikut dilaporkan.</p>
+  <div class="row"><button class="btn" id="btnUji">Jalankan ulang pengujian</button><button class="btn alt" id="btnSalinUji">Salin hasil</button><span class="note" id="infoUji" role="status"></span></div>
+  <div class="sum" id="ringkasUji"></div>
+  <h3 style="margin-top:26px">Perbandingan dengan versi UTS (v0.5)</h3>
+  <div class="scroll"><table id="tBanding"><thead><tr><th>Pengujian</th><th>v0.5 (UTS)</th><th>v1.0 (sekarang)</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:28px">Uji 1 — Ekstraksi spesifikasi dari 10 judul iklan nyata (set baru)</h3>
+  <p class="note">Set B berisi 10 judul iklan OLX &amp; Tokopedia yang berbeda dari set UTS. Lulus bila merek, model, dan varian benar. Target: minimal 8 dari 10. Set A (UTS) dijalankan ulang sebagai uji regresi.</p>
+  <div class="scroll"><table class="stack" id="tUji1"><thead><tr><th>ID</th><th>Teks iklan</th><th>Seharusnya</th><th>Hasil sistem</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <details><summary>Uji regresi set A (UTS)</summary><div class="scroll"><table class="stack" id="tUji1a"><thead><tr><th>ID</th><th>Teks iklan</th><th>Seharusnya</th><th>Hasil sistem</th><th>Status</th></tr></thead><tbody></tbody></table></div></details>
+  <h3 style="margin-top:30px">Uji 2 — Akurasi taksiran harga 10 barang</h3>
+  <p class="note">Harga acuan = rata-rata 3–7 iklan publik yang <b>tidak</b> dimasukkan ke basis data (sama dengan UTS, sebagai uji regresi). Lulus bila acuan berada di rentang taksiran atau selisih median ≤ 15%.</p>
+  <div class="scroll"><table class="stack" id="tUji2"><thead><tr><th>ID</th><th>Barang (bekas)</th><th class="n">Acuan iklan</th><th class="n">Rentang sistem</th><th class="n">Median</th><th class="n">Selisih</th><th>Keyakinan</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <details><summary>Lihat iklan yang dipakai sebagai acuan</summary><div id="daftarAcuan"></div></details>
+  <h3 style="margin-top:30px">Uji 3 — Penilaian harga (mode beli) &amp; mode jual</h3>
+  <p class="note">Sesuai rencana pengujian proposal: tawaran 40% di bawah, setara, dan 30% di atas harga pasar; tawaran pembeli di bawah batas bawah pada mode jual; ditambah dua iklan nyata yang diproses dari teks.</p>
+  <div class="scroll"><table class="stack" id="tUji3"><thead><tr><th>ID</th><th>Skenario</th><th>Seharusnya</th><th>Hasil</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:30px">Uji manual — tangkapan layar dengan AI</h3>
+  <p class="note">Pembacaan tangkapan layar memakai AI di Claude sehingga tidak bisa diuji otomatis di sini. Unggah 5 tangkapan layar iklan di halaman Cek Harga, lalu catat apakah merek, model, varian, dan harga terbaca benar.</p>
+</section>
+
+<section id="v-data-metode" class="view wrap" hidden aria-labelledby="h-data">
+  <h2 id="h-data">Data &amp; metode</h2>
+  <p class="lead">Semua harga pembanding berasal dari informasi yang dipublikasikan terbuka, dengan sumber dicantumkan. Tidak ada pengambilan data dari Facebook, dan tidak ada nama atau nomor penjual yang disimpan.</p>
+  <div class="sum sum2" id="ringkasData"></div>
+  <div class="grid" style="margin-top:8px">
+    <div class="card">
+      <h3>Cara kerja v1.0</h3>
+      <ol class="why">
+        <li><b>Ekstraksi</b>: normalisasi teks, pola model (iPhone, Galaxy, Redmi, seri laptop), cadangan kemiripan trigram untuk salah ketik, varian (termasuk angka tanpa satuan, mis. "256 inter"), kondisi, asal unit, baterai, kelengkapan, dan harga. Tangkapan layar dibaca AI di Claude lalu dipetakan ke katalog yang sama.</li>
+        <li><b>Taksiran</b>: data dengan model, varian, dan kondisi sama. Setiap titik diberi bobot kebaruan (turun setengah tiap 60 hari). Harga toko bekas dikoreksi −8% karena biasanya lebih tinggi daripada iklan perorangan. Pencilan dibuang (lebih dari 3× MAD dari median, bila data ≥ 5). Rentang wajar = kuartil berbobot 25–75%.</li>
+        <li><b>Cadangan varian</b>: bila varian belum punya data, dipakai varian lain dari model yang sama dengan penyesuaian ±10% per kelipatan penyimpanan; keyakinan diturunkan.</li>
+        <li><b>Tingkat keyakinan</b>: gabungan jumlah sumber, jumlah data ≤ 60 hari, dan lebar sebaran kuartil (Tinggi / Sedang / Rendah).</li>
+        <li><b>Penilaian tawaran</b>: dibandingkan dengan taksiran untuk unit itu (median × penyesuaian unit). &lt; 80% = Terlalu Murah, &gt; 115% = Kemahalan, di antaranya Wajar. Tanda bahaya diambil dari teks iklan dan harga.</li>
+        <li><b>Saran jual</b>: target = taksiran unit; harga pasang = maksimum (kuartil atas, target + 8%); batas bawah = maksimum (kuartil bawah, target − 10%).</li>
+      </ol>
+      <h3 style="margin-top:18px">Penyesuaian unit</h3>
+      <div class="scroll"><table><thead><tr><th>Kondisi unit</th><th class="n">Faktor</th></tr></thead><tbody>
+        <tr><td>iPhone resmi (iBox/garansi resmi)</td><td class="n">+15%</td></tr>
+        <tr><td>iPhone Bea Cukai</td><td class="n">+3%</td></tr>
+        <tr><td>iPhone internasional (inter)</td><td class="n">−20%</td></tr>
+        <tr><td>Kesehatan baterai 80–89% / di bawah 80%</td><td class="n">−3% / −6%</td></tr>
+        <tr><td>Fullset / hanya unit</td><td class="n">+2% / −4%</td></tr>
+        <tr><td>Ada minus atau kerusakan</td><td class="n">−15%</td></tr>
+      </tbody></table></div>
+      <p class="note">Faktor asal iPhone diturunkan dari rentang ex-iBox, ex-inter, dan umum iPhone 13/14 128GB (medcom.id, 3 Nov 2026). Faktor lain adalah perkiraan sederhana (mis. biaya ganti baterai) dan ditampilkan terbuka di setiap hasil.</p>
+      <h3 style="margin-top:18px">Keterbatasan</h3>
+      <ul class="why">
+        <li>Data laptop dan model lama masih sedikit atau berumur lebih dari 3 bulan; keyakinan ditampilkan rendah.</li>
+        <li>Iklan di marketplace bisa memuat harga yang tidak wajar; hasil adalah referensi, bukan harga pasti.</li>
+        <li>Pembacaan tangkapan layar hanya aktif saat dibuka di Claude.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Sumber data</h3><div class="scroll"><table id="tSumber" class="stack"><thead><tr><th>Sumber</th><th>Tanggal data</th><th class="n">Titik</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="v-tentang" class="view wrap" hidden aria-labelledby="h-tentang">
+  <h2 id="h-tentang">Tentang ByeMakelar</h2>
+  <p class="lead">Rancang Bangun Aplikasi ByeMakelar sebagai Sistem Penaksir Harga Pasar Berbasis AI pada Transaksi Jual Beli Barang di Media Sosial — Kelompok 7, IF702, Informatika PJJ S1.</p>
+  <div class="grid" style="margin-top:20px">
+    <div class="card">
+      <h3>Status MVP</h3>
+      <div class="scroll"><table><thead><tr><th>Fitur</th><th>Status</th></tr></thead><tbody>
+        <tr><td>F1 Input teks &amp; ekstraksi spesifikasi, bisa dikoreksi</td><td><span class="badge ok">Selesai</span></td></tr>
+        <tr><td>F1 Input tangkapan layar (AI di Claude)</td><td><span class="badge ok">Selesai</span><br><small class="note">aktif saat dibuka di Claude</small></td></tr>
+        <tr><td>F2 Rentang harga baru &amp; bekas, jumlah &amp; sumber data, tingkat keyakinan</td><td><span class="badge ok">Selesai</span></td></tr>
+        <tr><td>F3 Penilaian harga tawaran &amp; indikasi risiko</td><td><span class="badge ok">Selesai</span></td></tr>
+        <tr><td>F4 Saran harga jual &amp; analisis tawaran pembeli</td><td><span class="badge ok">Selesai</span></td></tr>
+      </tbody></table></div>
+      <h3 style="margin-top:18px">Perubahan dari v0.5</h3>
+      <ul class="why">
+        <li>Varian tanpa satuan GB dikenali; RAM ditebak dari varian paling umum bila tidak ditulis.</li>
+        <li>Bobot kebaruan data, koreksi harga toko, penyaring pencilan, cadangan varian, tingkat keyakinan.</li>
+        <li>Mode Beli, Mode Jual, riwayat (cache) taksiran, dan pembacaan tangkapan layar dengan AI.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tim</h3>
+      <ul class="why">
+        <li><b>Adi Tri Mukti</b> — ketua; arsitektur, mesin taksir, integrasi AI</li>
+        <li><b>Tolibin Arif</b> — antarmuka web &amp; UI/UX</li>
+        <li><b>Muhamad Nasyith Farid</b> — pengumpulan &amp; pembersihan data harga</li>
+        <li><b>Muhlis</b> — skenario uji, dokumentasi, video</li>
+      </ul>
+      <h3 style="margin-top:18px">Privasi &amp; etika</h3>
+      <ul class="why">
+        <li>Tangkapan layar hanya dikirim ke AI untuk dibaca dan tidak disimpan oleh ByeMakelar.</li>
+        <li>Riwayat tersimpan di peramban Anda sendiri.</li>
+        <li>Hasil adalah referensi dan "indikasi risiko", bukan tuduhan; ByeMakelar tidak melabeli penjual atau pembeli sebagai penipu.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);margin-top:20px}
+footer .wrap{padding-block:18px;font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<footer><div class="wrap"><span>ByeMakelar v1.0 · data harga dikumpulkan 11 Des 2026</span><span>Referensi harga, bukan penilaian terhadap orang.</span></div></footer>
+
+<script>
+/* js/data.js */
+/* Data ByeMakelar - dibangkitkan otomatis dari build/data_src.py; ubah sumbernya, bukan berkas ini. */
+window.BM_DATA = {"versiData":"2026-12-11","katalog":[{"id":"iphone-se-2","kategori":"ponsel","merek":"Apple","nama":"iPhone SE (2020)","mode":"storage","storages":[64,128,256],"tahun":2020},{"id":"iphone-se-3","kategori":"ponsel","merek":"Apple","nama":"iPhone SE (2022)","mode":"storage","storages":[64,128,256],"tahun":2022},{"id":"iphone-11","kategori":"ponsel","merek":"Apple","nama":"iPhone 11","mode":"storage","storages":[64,128,256],"tahun":2019},{"id":"iphone-11-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 11 Pro","mode":"storage","storages":[64,256,512],"tahun":2019},{"id":"iphone-11-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 11 Pro Max","mode":"storage","storages":[64,256,512],"tahun":2019},{"id":"iphone-12-mini","kategori":"ponsel","merek":"Apple","nama":"iPhone 12 mini","mode":"storage","storages":[64,128,256],"tahun":2020},{"id":"iphone-12","kategori":"ponsel","merek":"Apple","nama":"iPhone 12","mode":"storage","storages":[64,128,256],"tahun":2020},{"id":"iphone-12-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 12 Pro","mode":"storage","storages":[128,256,512],"tahun":2020},{"id":"iphone-12-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 12 Pro Max","mode":"storage","storages":[128,256,512],"tahun":2020},{"id":"iphone-13-mini","kategori":"ponsel","merek":"Apple","nama":"iPhone 13 mini","mode":"storage","storages":[128,256,512],"tahun":2021},{"id":"iphone-13","kategori":"ponsel","merek":"Apple","nama":"iPhone 13","mode":"storage","storages":[128,256,512],"tahun":2021},{"id":"iphone-13-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 13 Pro","mode":"storage","storages":[128,256,512,1024],"tahun":2021},{"id":"iphone-13-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 13 Pro Max","mode":"storage","storages":[128,256,512,1024],"tahun":2021},{"id":"iphone-14","kategori":"ponsel","merek":"Apple","nama":"iPhone 14","mode":"storage","storages":[128,256,512],"tahun":2022},{"id":"iphone-14-plus","kategori":"ponsel","merek":"Apple","nama":"iPhone 14 Plus","mode":"storage","storages":[128,256,512],"tahun":2022},{"id":"iphone-14-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 14 Pro","mode":"storage","storages":[128,256,512,1024],"tahun":2022},{"id":"iphone-14-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 14 Pro Max","mode":"storage","storages":[128,256,512,1024],"tahun":2022},{"id":"iphone-15","kategori":"ponsel","merek":"Apple","nama":"iPhone 15","mode":"storage","storages":[128,256,512],"tahun":2023},{"id":"iphone-15-plus","kategori":"ponsel","merek":"Apple","nama":"iPhone 15 Plus","mode":"storage","storages":[128,256,512],"tahun":2023},{"id":"iphone-15-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 15 Pro","mode":"storage","storages":[128,256,512,1024],"tahun":2023},{"id":"iphone-15-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 15 Pro Max","mode":"storage","storages":[256,512,1024],"tahun":2023},{"id":"iphone-16e","kategori":"ponsel","merek":"Apple","nama":"iPhone 16e","mode":"storage","storages":[128,256,512],"tahun":2025},{"id":"iphone-16","kategori":"ponsel","merek":"Apple","nama":"iPhone 16","mode":"storage","storages":[128,256,512],"tahun":2024},{"id":"iphone-16-plus","kategori":"ponsel","merek":"Apple","nama":"iPhone 16 Plus","mode":"storage","storages":[128,256,512],"tahun":2024},{"id":"iphone-16-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 16 Pro","mode":"storage","storages":[128,256,512,1024],"tahun":2024},{"id":"iphone-16-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 16 Pro Max","mode":"storage","storages":[256,512,1024],"tahun":2024},{"id":"iphone-17e","kategori":"ponsel","merek":"Apple","nama":"iPhone 17e","mode":"storage","storages":[128,256,512],"tahun":2026},{"id":"iphone-17","kategori":"ponsel","merek":"Apple","nama":"iPhone 17","mode":"storage","storages":[256,512],"tahun":2025},{"id":"iphone-air","kategori":"ponsel","merek":"Apple","nama":"iPhone Air","mode":"storage","storages":[128,256,512,1024],"tahun":2025},{"id":"iphone-17-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 17 Pro","mode":"storage","storages":[256,512,1024],"tahun":2025},{"id":"iphone-17-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 17 Pro Max","mode":"storage","storages":[256,512,1024,2048],"tahun":2025},{"id":"iphone-18-pro","kategori":"ponsel","merek":"Apple","nama":"iPhone 18 Pro","mode":"storage","storages":[256,512,1024,2048],"tahun":2026},{"id":"iphone-18-pro-max","kategori":"ponsel","merek":"Apple","nama":"iPhone 18 Pro Max","mode":"storage","storages":[256,512,1024,2048],"tahun":2026},{"id":"galaxy-a26","kategori":"ponsel","merek":"Samsung","nama":"Galaxy A26 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"galaxy-a35","kategori":"ponsel","merek":"Samsung","nama":"Galaxy A35 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"galaxy-a37","kategori":"ponsel","merek":"Samsung","nama":"Galaxy A37 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"galaxy-a55","kategori":"ponsel","merek":"Samsung","nama":"Galaxy A55 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"galaxy-a56","kategori":"ponsel","merek":"Samsung","nama":"Galaxy A56 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"galaxy-a57","kategori":"ponsel","merek":"Samsung","nama":"Galaxy A57 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"galaxy-s20-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S20 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2020},{"id":"galaxy-s21-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S21 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2021},{"id":"galaxy-s22-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S22 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2022},{"id":"galaxy-s23-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S23 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2023},{"id":"galaxy-s24","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S24","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"galaxy-s24-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S24 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"galaxy-s25-fe","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S25 FE","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"galaxy-s25-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S25 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"galaxy-s26-fe","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S26 FE","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"galaxy-s26","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S26","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"galaxy-s26-ultra","kategori":"ponsel","merek":"Samsung","nama":"Galaxy S26 Ultra","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"galaxy-z-fold5","kategori":"ponsel","merek":"Samsung","nama":"Galaxy Z Fold5","mode":"ram_storage","storages":[64,128,256,512],"tahun":2023},{"id":"galaxy-z-flip7","kategori":"ponsel","merek":"Samsung","nama":"Galaxy Z Flip7","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"redmi-12","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi 12","mode":"ram_storage","storages":[64,128,256,512],"tahun":2023},{"id":"redmi-13c","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi 13C","mode":"ram_storage","storages":[64,128,256,512],"tahun":2023},{"id":"redmi-14c","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi 14C","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"redmi-15","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi 15","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"redmi-note-12","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 12","mode":"ram_storage","storages":[64,128,256,512],"tahun":2023},{"id":"redmi-note-13","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 13","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"redmi-note-13-5g","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 13 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"redmi-note-13-pro","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 13 Pro","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"redmi-note-13-pro-5g","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 13 Pro 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"redmi-note-13-pro-plus","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 13 Pro+ 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2024},{"id":"redmi-note-14","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 14","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"redmi-note-14-5g","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 14 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"redmi-note-14-pro-5g","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 14 Pro 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"redmi-note-14-pro-plus","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 14 Pro+ 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2025},{"id":"redmi-note-15","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 15","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"redmi-note-15-5g","kategori":"ponsel","merek":"Xiaomi","nama":"Redmi Note 15 5G","mode":"ram_storage","storages":[64,128,256,512],"tahun":2026},{"id":"macbook-air-m1","kategori":"laptop","merek":"Apple","nama":"MacBook Air M1 (2020)","mode":"none","storages":[],"tahun":2020},{"id":"macbook-air-m2","kategori":"laptop","merek":"Apple","nama":"MacBook Air M2 (2022)","mode":"none","storages":[],"tahun":2022},{"id":"macbook-pro-m1","kategori":"laptop","merek":"Apple","nama":"MacBook Pro 13 M1 (2020)","mode":"none","storages":[],"tahun":2020},{"id":"asus-tuf-a15","kategori":"laptop","merek":"ASUS","nama":"ASUS TUF Gaming A15","mode":"none","storages":[],"tahun":2023},{"id":"asus-tuf-f15","kategori":"laptop","merek":"ASUS","nama":"ASUS TUF Gaming F15","mode":"none","storages":[],"tahun":2023},{"id":"asus-vivobook-16x","kategori":"laptop","merek":"ASUS","nama":"ASUS Vivobook 16X","mode":"none","storages":[],"tahun":2023},{"id":"acer-nitro-v15","kategori":"laptop","merek":"Acer","nama":"Acer Nitro V 15","mode":"none","storages":[],"tahun":2023},{"id":"hp-victus-15","kategori":"laptop","merek":"HP","nama":"HP Victus 15","mode":"none","storages":[],"tahun":2023},{"id":"lenovo-ideapad-gaming-3","kategori":"laptop","merek":"Lenovo","nama":"Lenovo IdeaPad Gaming 3","mode":"none","storages":[],"tahun":2022},{"id":"lenovo-ideapad-slim-3","kategori":"laptop","merek":"Lenovo","nama":"Lenovo IdeaPad Slim 3","mode":"none","storages":[],"tahun":2024},{"id":"lenovo-loq-15","kategori":"laptop","merek":"Lenovo","nama":"Lenovo LOQ 15","mode":"none","storages":[],"tahun":2024},{"id":"msi-thin-a15","kategori":"laptop","merek":"MSI","nama":"MSI Thin A15","mode":"none","storages":[],"tahun":2023},{"id":"axioo-pongo-725","kategori":"laptop","merek":"Axioo","nama":"Axioo Pongo 725","mode":"none","storages":[],"tahun":2023}],"sumber":{"S01":{"nama":"industry.co.id (pricelist iUsedPhone 1 Des 2026)","judul":"Harga iPhone Second Desember 2026, iPhone 11 sampai 17 Pro Max (terbit 5 Des 2026)","tanggal":"2026-12-01","jenis":"toko_bekas","url":"https://www.industry.co.id/read/160368/harga-iphone-second-desember-2026-iphone-11-sampai-17-pro-max"},"S01v":{"nama":"industry.co.id (pantauan iklan OLX oleh VIVA)","judul":"Harga iPhone Second Desember 2026 (bagian pantauan OLX 5 Des 2026)","tanggal":"2026-12-05","jenis":"iklan","url":"https://www.industry.co.id/read/160368/harga-iphone-second-desember-2026-iphone-11-sampai-17-pro-max"},"S02":{"nama":"medcom.id","judul":"Update Harga iPhone 13 hingga iPhone 18 November 2026","tanggal":"2026-11-03","jenis":"media","url":"https://www.medcom.id/teknologi/news-teknologi/ybDypnZk-update-harga-iphone-13-hingga-iphone-18-november-2026"},"S03":{"nama":"industry.co.id","judul":"Harga iPhone Bekas September 2026","tanggal":"2026-09-09","jenis":"media","url":"https://www.industry.co.id/read/155664/harga-iphone-bekas-september-2026-iphone-16-pro-max-mulai-rp17-juta-iphone-15-rp95-juta"},"S04":{"nama":"industry.co.id","judul":"Harga iPhone 11 sampai 14 Pro Max Bekas Juli 2026","tanggal":"2026-07-10","jenis":"media","url":"https://www.industry.co.id/read/152907/harga-iphone-11-sampai-14-pro-max-bekas-juli-2026-perbandingan-lengkap"},"S05":{"nama":"industry.co.id","judul":"Daftar Harga Terbaru HP iPhone Baru dan Second November 2026","tanggal":"2026-11-02","jenis":"media","url":"https://www.industry.co.id/read/158371/daftar-harga-terbaru-hp-iphone-baru-dan-second-november-2026"},"S06":{"nama":"journalarta.com","judul":"Harga iPhone Desember 2026 Lengkap (listing 30 Nov-2 Des 2026)","tanggal":"2026-12-02","jenis":"media","url":"https://journalarta.com/news/2026/12/02/harga-iphone-desember-2026-lengkap/"},"S07":{"nama":"industry.co.id (data Sandy Flagship Okt 2026)","judul":"Daftar Harga HP Samsung Baru dan Second Oktober 2026","tanggal":"2026-10-27","jenis":"toko_bekas","url":"https://www.industry.co.id/read/158064/daftar-harga-hp-samsung-baru-dan-second-oktober-2026-mulai-rp1-jutaan"},"S07a":{"nama":"industry.co.id (daftar harga baru)","judul":"Daftar Harga HP Samsung Baru dan Second Oktober 2026 (tabel harga baru)","tanggal":"2026-10-27","jenis":"media","url":"https://www.industry.co.id/read/158064/daftar-harga-hp-samsung-baru-dan-second-oktober-2026-mulai-rp1-jutaan"},"S07i":{"nama":"industry.co.id (rangkuman Sep 2026)","judul":"Daftar Harga HP Samsung Baru dan Second Oktober 2026 (kisaran seri Ultra, data Sep 2026)","tanggal":"2026-09-30","jenis":"media","url":"https://www.industry.co.id/read/158064/daftar-harga-hp-samsung-baru-dan-second-oktober-2026-mulai-rp1-jutaan"},"S07t":{"nama":"industry.co.id (nilai tukar tambah Maujual)","judul":"Daftar Harga HP Samsung Baru dan Second Oktober 2026 (trade-in Maujual 26 Okt 2026)","tanggal":"2026-10-26","jenis":"tradein","url":"https://www.industry.co.id/read/158064/daftar-harga-hp-samsung-baru-dan-second-oktober-2026-mulai-rp1-jutaan"},"S08":{"nama":"industry.co.id","judul":"Daftar Harga Terbaru HP Samsung Baru dan Second November 2026","tanggal":"2026-11-02","jenis":"media","url":"https://www.industry.co.id/read/158372/daftar-harga-terbaru-hp-samsung-baru-dan-second-november-2026"},"S09":{"nama":"sumbarbisnis.com","judul":"Tujuh HP Android Bekas Pilihan Masih Layak Pakai Lima Tahun (tanggal diperkirakan: Des 2026)","tanggal":"2026-12-01","jenis":"media","url":"https://sumbarbisnis.com/tujuh-hp-android-bekas-pilihan-masih-layak-pakai-lima-tahun/"},"S10":{"nama":"industry.co.id (contoh iklan OLX)","judul":"Daftar Harga HP Redmi Terbaru dan Second Oktober 2026","tanggal":"2026-10-20","jenis":"iklan","url":"https://www.industry.co.id/read/157643/daftar-harga-hp-redmi-terbaru-dan-second-oktober-2026"},"S10b":{"nama":"industry.co.id (katalog Xiaomi)","judul":"Daftar Harga HP Redmi Terbaru dan Second Oktober 2026 (harga baru)","tanggal":"2026-10-20","jenis":"toko_resmi","url":"https://www.industry.co.id/read/157643/daftar-harga-hp-redmi-terbaru-dan-second-oktober-2026"},"S11":{"nama":"idntimes.com","judul":"Update Harga REDMI Note Edisi Ramadan 2026","tanggal":"2026-03-09","jenis":"media","url":"https://www.idntimes.com/tech/gadget/update-harga-redmi-note-edisi-ramadan-2026-c1c2-01-b11wj-95ryg1"},"S12":{"nama":"OLX News","judul":"Rekomendasi Laptop Gaming 10 Jutaan Terbaik 2026","tanggal":"2026-04-10","jenis":"media","url":"https://www.olx.co.id/news?p=100105"},"S13":{"nama":"merdeka.com","judul":"5 Rekomendasi MacBook Bekas di Bawah Rp10 Juta (tanggal tidak tercantum; diperkirakan awal 2026)","tanggal":"2026-03-01","jenis":"media","url":"https://www.merdeka.com/teknologi/read/8063117/5-rekomendasi-macbook-bekas-di-bawah-rp10-juta"},"S14":{"nama":"qoo10.co.id","judul":"MacBook Neo vs MacBook Air M1 2026","tanggal":"2026-04-16","jenis":"media","url":"https://www.qoo10.co.id/gadget/355730/macbook-neo-vs-macbook-air-m1-2026-baru-lebih-aman-atau-bekas-lebih-masuk-akal/"},"T":{"nama":"Tokopedia (toko, listing baru)","judul":"Listing produk baru di Tokopedia, diakses 11 Des 2026","tanggal":"2026-12-11","jenis":"toko_resmi","url":"https://www.tokopedia.com/"}},"harga":[["iphone-11","64","bekas",4599000,"titik","S01","ex-iBox",""],["iphone-12-mini","128","bekas",4699000,"titik","S01","Bea Cukai",""],["iphone-12-mini","256","bekas",5099000,"titik","S01","Bea Cukai",""],["iphone-12","64","bekas",4699000,"titik","S01","Bea Cukai",""],["iphone-12-pro-max","256","bekas",8199000,"titik","S01","Bea Cukai",""],["iphone-13-mini","128","bekas",5999000,"titik","S01","Bea Cukai",""],["iphone-13","128","bekas",8099000,"titik","S01","ex-iBox",""],["iphone-13","128","bekas",7199000,"titik","S01","Bea Cukai",""],["iphone-13-pro","256","bekas",9599000,"titik","S01","Bea Cukai",""],["iphone-13-pro-max","256","bekas",9699000,"titik","S01","ex-iBox",""],["iphone-13-pro-max","256","bekas",10199000,"titik","S01","Bea Cukai",""],["iphone-14","128","bekas",8999000,"titik","S01","ex-iBox",""],["iphone-14-plus","128","bekas",9599000,"titik","S01","ex-iBox",""],["iphone-15","128","bekas",10999000,"titik","S01","ex-iBox",""],["iphone-15-pro-max","256","bekas",15999000,"titik","S01","ex-iBox",""],["iphone-15-pro-max","512","bekas",16799000,"titik","S01","ex-iBox",""],["iphone-16","128","bekas",14999000,"titik","S01","ex-iBox",""],["iphone-16-plus","128","bekas",13999000,"titik","S01","ex-iBox",""],["iphone-16-pro","128","bekas",15799000,"rentang_bawah","S01","ex-iBox, beda warna",""],["iphone-16-pro","128","bekas",15999000,"rentang_atas","S01","ex-iBox, beda warna",""],["iphone-16-pro-max","256","bekas",17499000,"titik","S01","ex-iBox",""],["iphone-17","256","bekas",17399000,"titik","S01","ex-iBox",""],["iphone-air","512","bekas",16999000,"titik","S01","ex-iBox",""],["iphone-17-pro","256","bekas",20999000,"titik","S01","ex-iBox, garansi aktif",""],["iphone-17-pro-max","256","bekas",21999000,"rentang_bawah","S01","ex-iBox, beda warna",""],["iphone-17-pro-max","256","bekas",22299000,"rentang_atas","S01","ex-iBox, beda warna",""],["iphone-17","256","baru",19199000,"titik","S01","pembanding unit baru di toko yang sama",""],["iphone-17-pro","256","baru",22549000,"titik","S01","pembanding unit baru",""],["iphone-17-pro-max","256","baru",23699000,"titik","S01","pembanding unit baru",""],["iphone-17-pro-max","256","bekas",20000000,"titik","S01v","iklan OLX, sekitar Rp20 juta",""],["iphone-17-pro-max","256","bekas",19000000,"titik","S01v","iklan OLX non-iBox, sekitar Rp19 juta",""],["iphone-13-mini","128","bekas",4000000,"rentang_bawah","S02","rentang umum",""],["iphone-13-mini","128","bekas",6000000,"rentang_atas","S02","rentang umum",""],["iphone-13-mini","256","bekas",5000000,"rentang_bawah","S02","rentang umum",""],["iphone-13-mini","256","bekas",7000000,"rentang_atas","S02","rentang umum",""],["iphone-13","128","bekas",5000000,"rentang_bawah","S02","rentang umum",""],["iphone-13","128","bekas",8500000,"rentang_atas","S02","rentang umum",""],["iphone-13","256","bekas",5400000,"rentang_bawah","S02","rentang umum",""],["iphone-13","256","bekas",8000000,"rentang_atas","S02","rentang umum",""],["iphone-13","512","bekas",6000000,"rentang_bawah","S02","rentang umum",""],["iphone-13","512","bekas",9000000,"rentang_atas","S02","rentang umum",""],["iphone-13-pro","128","bekas",7000000,"rentang_bawah","S02","rentang umum",""],["iphone-13-pro","128","bekas",9500000,"rentang_atas","S02","rentang umum",""],["iphone-13-pro","256","bekas",8000000,"rentang_bawah","S02","rentang umum",""],["iphone-13-pro","256","bekas",10000000,"rentang_atas","S02","rentang umum",""],["iphone-13-pro-max","128","bekas",8000000,"rentang_bawah","S02","rentang umum",""],["iphone-13-pro-max","128","bekas",10000000,"rentang_atas","S02","rentang umum",""],["iphone-13-pro-max","256","bekas",9000000,"rentang_bawah","S02","rentang umum",""],["iphone-13-pro-max","256","bekas",11000000,"rentang_atas","S02","rentang umum",""],["iphone-14","128","bekas",5100000,"rentang_bawah","S02","rentang umum",""],["iphone-14","128","bekas",8900000,"rentang_atas","S02","rentang umum",""],["iphone-14","256","bekas",7200000,"rentang_bawah","S02","rentang umum",""],["iphone-14","256","bekas",10600000,"rentang_atas","S02","rentang umum",""],["iphone-14","512","bekas",11200000,"rentang_bawah","S02","rentang umum",""],["iphone-14","512","bekas",12000000,"rentang_atas","S02","rentang umum",""],["iphone-14-plus","128","bekas",5500000,"rentang_bawah","S02","rentang umum",""],["iphone-14-plus","128","bekas",10000000,"rentang_atas","S02","rentang umum",""],["iphone-14-plus","256","bekas",10500000,"rentang_bawah","S02","rentang umum",""],["iphone-14-plus","256","bekas",11500000,"rentang_atas","S02","rentang umum",""],["iphone-14-pro","128","bekas",8000000,"rentang_bawah","S02","rentang umum",""],["iphone-14-pro","128","bekas",12800000,"rentang_atas","S02","rentang umum",""],["iphone-14-pro","256","bekas",8199999,"rentang_bawah","S02","rentang umum",""],["iphone-14-pro","256","bekas",13800000,"rentang_atas","S02","rentang umum",""],["iphone-14-pro-max","128","bekas",6500000,"rentang_bawah","S02","rentang umum",""],["iphone-14-pro-max","128","bekas",13500000,"rentang_atas","S02","rentang umum",""],["iphone-14-pro-max","256","bekas",11000000,"rentang_bawah","S02","rentang umum",""],["iphone-14-pro-max","256","bekas",14800000,"rentang_atas","S02","rentang umum",""],["iphone-15","128","baru",15499000,"titik","S02","",""],["iphone-15","256","baru",16999000,"titik","S02","",""],["iphone-16","128","baru",17999000,"titik","S02","",""],["iphone-16-plus","128","baru",16249000,"titik","S02","",""],["iphone-16-plus","256","baru",18249000,"titik","S02","",""],["iphone-16-plus","512","baru",20249000,"titik","S02","",""],["iphone-16-pro","512","baru",23499000,"titik","S02","",""],["iphone-16-pro","1024","baru",27999000,"titik","S02","",""],["iphone-16-pro-max","512","baru",21999000,"titik","S02","",""],["iphone-16-pro-max","1024","baru",24999000,"titik","S02","",""],["iphone-17","256","baru",20499000,"titik","S02","",""],["iphone-17","512","baru",24499000,"titik","S02","",""],["iphone-17-pro","256","baru",22999000,"titik","S02","",""],["iphone-17-pro","512","baru",27499000,"titik","S02","",""],["iphone-17-pro","1024","baru",32249000,"titik","S02","",""],["iphone-17-pro-max","256","baru",24999000,"titik","S02","",""],["iphone-17-pro-max","512","baru",29499000,"titik","S02","",""],["iphone-17-pro-max","1024","baru",34249000,"titik","S02","",""],["iphone-17e","256","baru",15999000,"titik","S02","",""],["iphone-17e","512","baru",20499000,"titik","S02","",""],["iphone-18-pro","256","baru",27499000,"titik","S02","",""],["iphone-18-pro","512","baru",32999000,"titik","S02","",""],["iphone-18-pro","1024","baru",41999000,"titik","S02","",""],["iphone-18-pro","2048","baru",55999000,"titik","S02","",""],["iphone-18-pro-max","512","baru",34999000,"titik","S02","",""],["iphone-16","128","bekas",11000000,"rentang_bawah","S03","rentang",""],["iphone-16","128","bekas",12500000,"rentang_atas","S03","rentang",""],["iphone-16","256","bekas",14500000,"rentang_bawah","S03","rentang",""],["iphone-16","256","bekas",15500000,"rentang_atas","S03","rentang",""],["iphone-16","512","bekas",15500000,"rentang_bawah","S03","rentang",""],["iphone-16","512","bekas",16500000,"rentang_atas","S03","rentang",""],["iphone-16-plus","128","bekas",13000000,"rentang_bawah","S03","rentang",""],["iphone-16-plus","128","bekas",14000000,"rentang_atas","S03","rentang",""],["iphone-16-plus","256","bekas",15000000,"rentang_bawah","S03","rentang",""],["iphone-16-plus","256","bekas",15500000,"rentang_atas","S03","rentang",""],["iphone-16-plus","512","bekas",17000000,"rentang_bawah","S03","rentang",""],["iphone-16-plus","512","bekas",18000000,"rentang_atas","S03","rentang",""],["iphone-16-pro","128","bekas",15000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro","128","bekas",16500000,"rentang_atas","S03","rentang",""],["iphone-16-pro","256","bekas",17000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro","256","bekas",18000000,"rentang_atas","S03","rentang",""],["iphone-16-pro","512","bekas",19000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro","512","bekas",20000000,"rentang_atas","S03","rentang",""],["iphone-16-pro","1024","bekas",21000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro","1024","bekas",22000000,"rentang_atas","S03","rentang",""],["iphone-16-pro-max","256","bekas",17000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro-max","256","bekas",20500000,"rentang_atas","S03","rentang",""],["iphone-16-pro-max","512","bekas",19000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro-max","512","bekas",22000000,"rentang_atas","S03","rentang",""],["iphone-16-pro-max","1024","bekas",21000000,"rentang_bawah","S03","rentang",""],["iphone-16-pro-max","1024","bekas",23000000,"rentang_atas","S03","rentang",""],["iphone-16e","128","bekas",9000000,"rentang_bawah","S03","rentang",""],["iphone-16e","128","bekas",10000000,"rentang_atas","S03","rentang",""],["iphone-15","128","bekas",9500000,"rentang_bawah","S03","rentang",""],["iphone-15","128","bekas",10500000,"rentang_atas","S03","rentang",""],["iphone-15","256","bekas",10500000,"rentang_bawah","S03","rentang",""],["iphone-15","256","bekas",12000000,"rentang_atas","S03","rentang",""],["iphone-15","512","bekas",12000000,"rentang_bawah","S03","rentang",""],["iphone-15","512","bekas",13500000,"rentang_atas","S03","rentang",""],["iphone-15-plus","128","bekas",10500000,"rentang_bawah","S03","rentang",""],["iphone-15-plus","128","bekas",11500000,"rentang_atas","S03","rentang",""],["iphone-15-plus","256","bekas",12000000,"rentang_bawah","S03","rentang",""],["iphone-15-plus","256","bekas",13000000,"rentang_atas","S03","rentang",""],["iphone-15-plus","512","bekas",13000000,"rentang_bawah","S03","rentang",""],["iphone-15-plus","512","bekas",14000000,"rentang_atas","S03","rentang",""],["iphone-15-pro","128","bekas",12000000,"rentang_bawah","S03","rentang",""],["iphone-15-pro","128","bekas",13500000,"rentang_atas","S03","rentang",""],["iphone-15-pro","256","bekas",13500000,"rentang_bawah","S03","rentang",""],["iphone-15-pro","256","bekas",15000000,"rentang_atas","S03","rentang",""],["iphone-15-pro","512","bekas",15000000,"rentang_bawah","S03","rentang",""],["iphone-15-pro","512","bekas",16500000,"rentang_atas","S03","rentang",""],["iphone-15-pro-max","256","bekas",14000000,"rentang_bawah","S03","rentang",""],["iphone-15-pro-max","256","bekas",15500000,"rentang_atas","S03","rentang",""],["iphone-15-pro-max","512","bekas",16000000,"rentang_bawah","S03","rentang",""],["iphone-15-pro-max","512","bekas",17500000,"rentang_atas","S03","rentang",""],["iphone-14","128","bekas",7000000,"rentang_bawah","S03","rentang",""],["iphone-14","128","bekas",8000000,"rentang_atas","S03","rentang",""],["iphone-14","256","bekas",8000000,"rentang_bawah","S03","rentang",""],["iphone-14","256","bekas",9000000,"rentang_atas","S03","rentang",""],["iphone-14","512","bekas",9000000,"rentang_bawah","S03","rentang",""],["iphone-14","512","bekas",10000000,"rentang_atas","S03","rentang",""],["iphone-14-plus","128","bekas",8000000,"rentang_bawah","S03","rentang",""],["iphone-14-plus","128","bekas",9000000,"rentang_atas","S03","rentang",""],["iphone-14-plus","256","bekas",9000000,"rentang_bawah","S03","rentang",""],["iphone-14-plus","256","bekas",10000000,"rentang_atas","S03","rentang",""],["iphone-14-plus","512","bekas",10000000,"rentang_bawah","S03","rentang",""],["iphone-14-plus","512","bekas",11000000,"rentang_atas","S03","rentang",""],["iphone-14-pro","128","bekas",10000000,"rentang_bawah","S03","rentang",""],["iphone-14-pro","128","bekas",11500000,"rentang_atas","S03","rentang",""],["iphone-14-pro","256","bekas",11500000,"rentang_bawah","S03","rentang",""],["iphone-14-pro","256","bekas",12500000,"rentang_atas","S03","rentang",""],["iphone-14-pro","512","bekas",13000000,"rentang_bawah","S03","rentang",""],["iphone-14-pro","512","bekas",14000000,"rentang_atas","S03","rentang",""],["iphone-14-pro-max","128","bekas",11500000,"rentang_bawah","S03","rentang",""],["iphone-14-pro-max","128","bekas",13000000,"rentang_atas","S03","rentang",""],["iphone-14-pro-max","256","bekas",13000000,"rentang_bawah","S03","rentang",""],["iphone-14-pro-max","256","bekas",14500000,"rentang_atas","S03","rentang",""],["iphone-14-pro-max","512","bekas",14500000,"rentang_bawah","S03","rentang",""],["iphone-14-pro-max","512","bekas",15500000,"rentang_atas","S03","rentang",""],["iphone-13","128","bekas",7000000,"rentang_bawah","S03","rentang",""],["iphone-13","128","bekas",8000000,"rentang_atas","S03","rentang",""],["iphone-13","256","bekas",8000000,"rentang_bawah","S03","rentang",""],["iphone-13","256","bekas",8500000,"rentang_atas","S03","rentang",""],["iphone-13","512","bekas",9000000,"rentang_bawah","S03","rentang",""],["iphone-13","512","bekas",9500000,"rentang_atas","S03","rentang",""],["iphone-13-mini","128","bekas",6000000,"rentang_bawah","S03","rentang",""],["iphone-13-mini","128","bekas",6500000,"rentang_atas","S03","rentang",""],["iphone-13-mini","256","bekas",6500000,"rentang_bawah","S03","rentang",""],["iphone-13-mini","256","bekas",7000000,"rentang_atas","S03","rentang",""],["iphone-13-pro","128","bekas",8500000,"rentang_bawah","S03","rentang",""],["iphone-13-pro","128","bekas",9500000,"rentang_atas","S03","rentang",""],["iphone-13-pro","256","bekas",9500000,"rentang_bawah","S03","rentang",""],["iphone-13-pro","256","bekas",10500000,"rentang_atas","S03","rentang",""],["iphone-13-pro","512","bekas",10500000,"rentang_bawah","S03","rentang",""],["iphone-13-pro","512","bekas",11500000,"rentang_atas","S03","rentang",""],["iphone-13-pro-max","128","bekas",10000000,"rentang_bawah","S03","rentang",""],["iphone-13-pro-max","128","bekas",11000000,"rentang_atas","S03","rentang",""],["iphone-13-pro-max","256","bekas",10800000,"rentang_bawah","S03","rentang",""],["iphone-13-pro-max","256","bekas",11500000,"rentang_atas","S03","rentang",""],["iphone-13-pro-max","512","bekas",11000000,"rentang_bawah","S03","rentang",""],["iphone-13-pro-max","512","bekas",12000000,"rentang_atas","S03","rentang",""],["iphone-se-3","64","bekas",4500000,"rentang_bawah","S03","rentang",""],["iphone-se-3","64","bekas",5500000,"rentang_atas","S03","rentang",""],["iphone-se-3","128","bekas",5500000,"rentang_bawah","S03","rentang",""],["iphone-se-3","128","bekas",6500000,"rentang_atas","S03","rentang",""],["iphone-se-3","256","bekas",6500000,"rentang_bawah","S03","rentang",""],["iphone-se-3","256","bekas",7500000,"rentang_atas","S03","rentang",""],["iphone-se-2","64","bekas",1900000,"rentang_bawah","S03","rentang",""],["iphone-se-2","64","bekas",2500000,"rentang_atas","S03","rentang",""],["iphone-se-2","128","bekas",2500000,"rentang_bawah","S03","rentang",""],["iphone-se-2","128","bekas",3500000,"rentang_atas","S03","rentang",""],["iphone-se-2","256","bekas",3500000,"rentang_bawah","S03","rentang",""],["iphone-se-2","256","bekas",4500000,"rentang_atas","S03","rentang",""],["iphone-11","64","bekas",2500000,"rentang_bawah","S04","rentang",""],["iphone-11","64","bekas",3000000,"rentang_atas","S04","rentang",""],["iphone-11","128","bekas",3000000,"rentang_bawah","S04","rentang",""],["iphone-11","128","bekas",3500000,"rentang_atas","S04","rentang",""],["iphone-11-pro","64","bekas",4000000,"rentang_bawah","S04","rentang",""],["iphone-11-pro","64","bekas",5000000,"rentang_atas","S04","rentang",""],["iphone-11-pro","256","bekas",5000000,"rentang_bawah","S04","rentang",""],["iphone-11-pro","256","bekas",6000000,"rentang_atas","S04","rentang",""],["iphone-11-pro-max","64","bekas",5000000,"rentang_bawah","S04","rentang",""],["iphone-11-pro-max","64","bekas",6000000,"rentang_atas","S04","rentang",""],["iphone-11-pro-max","256","bekas",7000000,"rentang_bawah","S04","rentang",""],["iphone-11-pro-max","256","bekas",8000000,"rentang_atas","S04","rentang",""],["iphone-11-pro-max","512","bekas",9000000,"rentang_bawah","S04","rentang",""],["iphone-11-pro-max","512","bekas",10000000,"rentang_atas","S04","rentang",""],["iphone-12-mini","64","bekas",2500000,"rentang_bawah","S04","rentang",""],["iphone-12-mini","64","bekas",3000000,"rentang_atas","S04","rentang",""],["iphone-12","64","bekas",3000000,"rentang_bawah","S04","rentang",""],["iphone-12","64","bekas",3500000,"rentang_atas","S04","rentang",""],["iphone-12","128","bekas",3500000,"rentang_bawah","S04","rentang",""],["iphone-12","128","bekas",4000000,"rentang_atas","S04","rentang",""],["iphone-12-pro","128","bekas",5000000,"rentang_bawah","S04","rentang",""],["iphone-12-pro","128","bekas",6000000,"rentang_atas","S04","rentang",""],["iphone-12-pro-max","128","bekas",6000000,"rentang_bawah","S04","rentang",""],["iphone-12-pro-max","128","bekas",7000000,"rentang_atas","S04","rentang",""],["iphone-12-pro-max","256","bekas",7000000,"rentang_bawah","S04","rentang",""],["iphone-12-pro-max","256","bekas",8000000,"rentang_atas","S04","rentang",""],["iphone-13","128","bekas",7500000,"rentang_bawah","S04","rentang",""],["iphone-13","128","bekas",8000000,"rentang_atas","S04","rentang",""],["iphone-13","256","bekas",8500000,"rentang_bawah","S04","rentang",""],["iphone-13","256","bekas",9500000,"rentang_atas","S04","rentang",""],["iphone-13-mini","128","bekas",6000000,"rentang_bawah","S04","rentang",""],["iphone-13-mini","128","bekas",7000000,"rentang_atas","S04","rentang",""],["iphone-13-pro","128","bekas",9000000,"rentang_bawah","S04","rentang",""],["iphone-13-pro","128","bekas",10000000,"rentang_atas","S04","rentang",""],["iphone-13-pro","256","bekas",10000000,"rentang_bawah","S04","rentang",""],["iphone-13-pro","256","bekas",11000000,"rentang_atas","S04","rentang",""],["iphone-13-pro-max","128","bekas",10000000,"rentang_bawah","S04","rentang",""],["iphone-13-pro-max","128","bekas",11000000,"rentang_atas","S04","rentang",""],["iphone-13-pro-max","256","bekas",12000000,"rentang_bawah","S04","rentang",""],["iphone-13-pro-max","256","bekas",13000000,"rentang_atas","S04","rentang",""],["iphone-13-pro-max","512","bekas",14000000,"rentang_bawah","S04","rentang",""],["iphone-13-pro-max","512","bekas",15000000,"rentang_atas","S04","rentang",""],["iphone-14","128","bekas",7000000,"rentang_bawah","S04","rentang",""],["iphone-14","128","bekas",8000000,"rentang_atas","S04","rentang",""],["iphone-14","256","bekas",8000000,"rentang_bawah","S04","rentang",""],["iphone-14","256","bekas",9000000,"rentang_atas","S04","rentang",""],["iphone-14-plus","128","bekas",8000000,"rentang_bawah","S04","rentang",""],["iphone-14-plus","128","bekas",9000000,"rentang_atas","S04","rentang",""],["iphone-14-pro","128","bekas",9000000,"rentang_bawah","S04","rentang",""],["iphone-14-pro","128","bekas",10000000,"rentang_atas","S04","rentang",""],["iphone-14-pro","256","bekas",11000000,"rentang_bawah","S04","rentang",""],["iphone-14-pro","256","bekas",12000000,"rentang_atas","S04","rentang",""],["iphone-14-pro-max","128","bekas",10000000,"rentang_bawah","S04","rentang",""],["iphone-14-pro-max","128","bekas",11000000,"rentang_atas","S04","rentang",""],["iphone-14-pro-max","256","bekas",11000000,"rentang_bawah","S04","rentang",""],["iphone-14-pro-max","256","bekas",12500000,"rentang_atas","S04","rentang",""],["iphone-14-pro-max","512","bekas",14000000,"rentang_bawah","S04","rentang",""],["iphone-14-pro-max","512","bekas",15000000,"rentang_atas","S04","rentang",""],["iphone-14-pro-max","1024","bekas",16000000,"rentang_bawah","S04","rentang",""],["iphone-14-pro-max","1024","bekas",17000000,"rentang_atas","S04","rentang",""],["iphone-11","64","bekas",1900000,"titik","S05","tertulis 'mulai Rp1,9 jutaan' (jauh di bawah sumber lain)",""],["iphone-11","128","bekas",1900000,"titik","S05","tertulis 'sekitar Rp1,9 jutaan'",""],["iphone-13","","bekas",7000000,"rentang_bawah","S05","varian tidak disebut",""],["iphone-13","","bekas",8000000,"rentang_atas","S05","varian tidak disebut",""],["iphone-15","128","baru",15499000,"titik","S05","",""],["iphone-15","256","baru",16999000,"titik","S05","",""],["iphone-16","128","baru",17999000,"titik","S05","",""],["iphone-16-plus","128","baru",16249000,"titik","S05","",""],["iphone-17","256","baru",20499000,"titik","S05","",""],["iphone-17","512","baru",24499000,"titik","S05","",""],["iphone-17e","512","baru",20499000,"titik","S05","",""],["iphone-18-pro","256","baru",27499000,"titik","S05","",""],["iphone-18-pro","1024","baru",41999000,"titik","S05","",""],["iphone-air","128","baru",16999000,"titik","S05","",""],["iphone-14","128","baru",8749000,"titik","S06","",""],["iphone-14","256","baru",10999000,"titik","S06","",""],["iphone-14","512","baru",13989000,"titik","S06","",""],["iphone-15","128","baru",14999000,"titik","S06","harga tercantum",""],["iphone-15","128","baru",13899000,"titik","S06","promo toko resmi di Tokopedia",""],["iphone-15","256","baru",16999000,"titik","S06","",""],["iphone-15","512","baru",19499000,"titik","S06","",""],["iphone-16","128","baru",17999000,"titik","S06","",""],["iphone-16","256","baru",19499000,"titik","S06","",""],["iphone-16-plus","128","baru",16249000,"titik","S06","promo Erafone",""],["iphone-16-pro","128","baru",21999000,"titik","S06","",""],["iphone-17e","128","baru",15749000,"titik","S06","",""],["iphone-17-pro-max","512","baru",28499000,"titik","S06","",""],["iphone-18-pro","256","baru",27499000,"titik","S06","",""],["iphone-18-pro","512","baru",32499000,"titik","S06","",""],["iphone-18-pro","1024","baru",41999000,"titik","S06","",""],["iphone-18-pro","2048","baru",55999000,"titik","S06","",""],["iphone-18-pro-max","256","baru",29499000,"titik","S06","",""],["iphone-18-pro-max","512","baru",34999000,"titik","S06","",""],["iphone-18-pro-max","1024","baru",44499000,"titik","S06","",""],["iphone-18-pro-max","2048","baru",58999000,"titik","S06","",""],["iphone-17","256","baru",19849000,"rentang_bawah","S06","rentang beberapa toko",""],["iphone-17","256","baru",22499000,"rentang_atas","S06","rentang beberapa toko",""],["iphone-17-pro-max","256","baru",25064000,"rentang_bawah","S06","rentang beberapa toko",""],["iphone-17-pro-max","256","baru",25278000,"rentang_atas","S06","rentang beberapa toko",""],["galaxy-a55","8/256","bekas",3950000,"rentang_bawah","S07","Sandy Flagship, Okt 2026",""],["galaxy-a55","8/256","bekas",4800000,"rentang_atas","S07","Sandy Flagship, Okt 2026",""],["galaxy-s24","8/256","bekas",7000000,"rentang_bawah","S07","Sandy Flagship, Okt 2026",""],["galaxy-s24","8/256","bekas",8200000,"rentang_atas","S07","Sandy Flagship, Okt 2026",""],["galaxy-s20-ultra","","bekas",5000000,"rentang_bawah","S07i","varian tidak disebut",""],["galaxy-s20-ultra","","bekas",7000000,"rentang_atas","S07i","varian tidak disebut",""],["galaxy-s21-ultra","","bekas",6000000,"rentang_bawah","S07i","varian tidak disebut",""],["galaxy-s21-ultra","","bekas",9000000,"rentang_atas","S07i","varian tidak disebut",""],["galaxy-s22-ultra","","bekas",7000000,"rentang_bawah","S07i","varian tidak disebut",""],["galaxy-s22-ultra","","bekas",11000000,"rentang_atas","S07i","varian tidak disebut",""],["galaxy-s23-ultra","","bekas",10000000,"rentang_bawah","S07i","varian tidak disebut",""],["galaxy-s23-ultra","","bekas",14000000,"rentang_atas","S07i","varian tidak disebut",""],["galaxy-s24-ultra","","bekas",12500000,"rentang_bawah","S07i","varian tidak disebut",""],["galaxy-s24-ultra","","bekas",16000000,"rentang_atas","S07i","varian tidak disebut",""],["galaxy-s25-ultra","","bekas",15000000,"rentang_bawah","S07i","varian tidak disebut",""],["galaxy-s25-ultra","","bekas",19000000,"rentang_atas","S07i","varian tidak disebut",""],["galaxy-a55","","bekas",3300000,"titik","S07t","nilai trade-in, bukan harga jual",""],["galaxy-s23-ultra","","bekas",8300000,"titik","S07t","nilai trade-in, bukan harga jual",""],["galaxy-s24-ultra","","bekas",10550000,"titik","S07t","nilai trade-in, bukan harga jual",""],["galaxy-a37","8/256","baru",8499000,"titik","S07a","",""],["galaxy-a57","8/128","baru",7599000,"titik","S07a","",""],["galaxy-a57","8/256","baru",9499000,"titik","S07a","",""],["galaxy-a57","12/256","baru",10999000,"titik","S07a","",""],["galaxy-s25-fe","8/256","baru",12499000,"titik","S07a","",""],["galaxy-s25-fe","8/512","baru",15499000,"titik","S07a","",""],["galaxy-s25-ultra","12/256","baru",22999000,"titik","S07a","",""],["galaxy-s25-ultra","12/512","baru",25999000,"titik","S07a","",""],["galaxy-s26-fe","8/128","baru",11999000,"titik","S07a","",""],["galaxy-s26-fe","8/256","baru",13999000,"titik","S07a","",""],["galaxy-s26","12/512","baru",19499000,"titik","S07a","",""],["galaxy-s26-ultra","12/256","baru",25499000,"titik","S07a","",""],["galaxy-s26-ultra","16/1024","baru",31999000,"titik","S07a","",""],["galaxy-z-flip7","12/256","baru",17999000,"titik","S07a","",""],["galaxy-z-flip7","12/512","baru",20999000,"titik","S07a","",""],["galaxy-s26","12/256","baru",16499000,"rentang_bawah","S07a","rentang",""],["galaxy-s26","12/256","baru",17499000,"rentang_atas","S07a","rentang",""],["galaxy-s26-ultra","12/512","baru",27499000,"rentang_bawah","S07a","rentang",""],["galaxy-s26-ultra","12/512","baru",29499000,"rentang_atas","S07a","rentang",""],["galaxy-a35","8/256","bekas",2750000,"titik","S08","",""],["galaxy-z-fold5","12/256","bekas",9206513,"titik","S08","",""],["galaxy-a56","8/256","baru",7200000,"titik","S08","'kisaran Rp7,2 jutaan'",""],["galaxy-a26","8/256","baru",4900000,"titik","S08","'sekitar Rp4,9 jutaan'",""],["galaxy-s24","","bekas",6900000,"rentang_bawah","S09","varian tidak disebut",""],["galaxy-s24","","bekas",8100000,"rentang_atas","S09","varian tidak disebut",""],["redmi-note-15","8/256","bekas",2850000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-15","8/256","bekas",3000000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-15-5g","8/256","bekas",2900000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-15-5g","8/256","bekas",3900000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-14","8/128","bekas",2100000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-14","8/128","bekas",2400000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-14-5g","8/256","bekas",2700000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-14-5g","8/256","bekas",3100000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-13","8/128","bekas",1400000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-13","8/128","bekas",1800000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-13-5g","8/256","bekas",1900000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-13-5g","8/256","bekas",2600000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-15","8/256","bekas",2300000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-15","8/256","bekas",2500000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-14c","8/256","bekas",1300000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-14c","8/256","bekas",1750000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-13c","8/256","bekas",1300000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-13c","8/256","bekas",1700000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-12","8/128","bekas",1550000,"rentang_bawah","S10","kisaran harga penawaran iklan OLX",""],["redmi-12","8/128","bekas",1800000,"rentang_atas","S10","kisaran harga penawaran iklan OLX",""],["redmi-note-14","8/128","baru",2399000,"titik","S10b","",""],["redmi-note-14-5g","8/256","baru",3199000,"titik","S10b","",""],["redmi-note-15","6/128","baru",2599000,"titik","S10b","",""],["redmi-note-15-5g","6/128","baru",3299000,"titik","S10b","",""],["redmi-15","8/128","baru",2299000,"titik","S10b","",""],["redmi-note-12","","bekas",1200000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-12","","bekas",1400000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-13","","bekas",1500000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-13","","bekas",1700000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-13-5g","","bekas",1500000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-13-5g","","bekas",2000000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-13-pro","","bekas",1900000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-13-pro","","bekas",2200000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-13-pro-5g","","bekas",2300000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-13-pro-5g","","bekas",3000000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-13-pro-plus","","bekas",3400000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-13-pro-plus","","bekas",3900000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-14","","bekas",1500000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-14","","bekas",2200000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-14-5g","","bekas",1800000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-14-5g","","bekas",2600000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-14-pro-5g","","bekas",3000000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-14-pro-5g","","bekas",3900000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-14-pro-plus","","bekas",3500000,"rentang_bawah","S11","varian tidak disebut",""],["redmi-note-14-pro-plus","","bekas",4200000,"rentang_atas","S11","varian tidak disebut",""],["redmi-note-15","6/128","baru",2500000,"titik","S11","'Rp... jutaan'",""],["redmi-note-15","8/128","baru",2800000,"titik","S11","'Rp... jutaan'",""],["redmi-note-15","8/256","baru",3000000,"titik","S11","'Rp... jutaan'",""],["redmi-note-15-5g","6/128","baru",3200000,"titik","S11","'Rp... jutaan'",""],["redmi-note-15-5g","8/256","baru",3700000,"titik","S11","'Rp... jutaan'",""],["msi-thin-a15","","baru",10000000,"rentang_bawah","S12","Ryzen 5 7535HS, RTX 2050, 8/512",""],["msi-thin-a15","","baru",11500000,"rentang_atas","S12","Ryzen 5 7535HS, RTX 2050, 8/512",""],["msi-thin-a15","","bekas",8199999,"rentang_bawah","S12","Ryzen 5 7535HS, RTX 2050, 8/512",""],["msi-thin-a15","","bekas",9800000,"rentang_atas","S12","Ryzen 5 7535HS, RTX 2050, 8/512",""],["hp-victus-15","","baru",10200000,"rentang_bawah","S12","Core i5-13420H, RTX 2050, 16/512",""],["hp-victus-15","","baru",16300000,"rentang_atas","S12","Core i5-13420H, RTX 2050, 16/512",""],["hp-victus-15","","bekas",8100000,"rentang_bawah","S12","Core i5-13420H, RTX 2050, 16/512",""],["hp-victus-15","","bekas",10500000,"rentang_atas","S12","Core i5-13420H, RTX 2050, 16/512",""],["acer-nitro-v15","","baru",11500000,"rentang_bawah","S12","Core i5-13420H, RTX 2050, 8/512",""],["acer-nitro-v15","","baru",12500000,"rentang_atas","S12","Core i5-13420H, RTX 2050, 8/512",""],["acer-nitro-v15","","bekas",10400000,"rentang_bawah","S12","Core i5-13420H, RTX 2050, 8/512",""],["acer-nitro-v15","","bekas",10600000,"rentang_atas","S12","Core i5-13420H, RTX 2050, 8/512",""],["axioo-pongo-725","","baru",9000000,"titik","S12","Core i7-12650H, RTX 2050, 16/512",""],["axioo-pongo-725","","bekas",8250000,"rentang_bawah","S12","Core i7-12650H, RTX 2050, 16/512",""],["axioo-pongo-725","","bekas",8700000,"rentang_atas","S12","Core i7-12650H, RTX 2050, 16/512",""],["lenovo-ideapad-gaming-3","","baru",10000000,"rentang_bawah","S12","Ryzen 5 5600H, RTX 3050, 8/512",""],["lenovo-ideapad-gaming-3","","baru",11000000,"rentang_atas","S12","Ryzen 5 5600H, RTX 3050, 8/512",""],["lenovo-ideapad-gaming-3","","bekas",9000000,"rentang_bawah","S12","Ryzen 5 5600H, RTX 3050, 8/512",""],["lenovo-ideapad-gaming-3","","bekas",10000000,"rentang_atas","S12","Ryzen 5 5600H, RTX 3050, 8/512",""],["asus-tuf-a15","","baru",9300000,"rentang_bawah","S12","FA506NFR, Ryzen 5 7535HS, RTX 3050, 8/512",""],["asus-tuf-a15","","baru",15500000,"rentang_atas","S12","FA506NFR, Ryzen 5 7535HS, RTX 3050, 8/512",""],["asus-tuf-a15","","bekas",6700000,"rentang_bawah","S12","FA506NFR, Ryzen 5 7535HS, RTX 3050, 8/512",""],["asus-tuf-a15","","bekas",9500000,"rentang_atas","S12","FA506NFR, Ryzen 5 7535HS, RTX 3050, 8/512",""],["asus-vivobook-16x","","baru",9100000,"rentang_bawah","S12","K3605ZF, Core i5-12500H, RTX 2050, 8/512",""],["asus-vivobook-16x","","baru",12500000,"rentang_atas","S12","K3605ZF, Core i5-12500H, RTX 2050, 8/512",""],["asus-vivobook-16x","","bekas",8400000,"rentang_bawah","S12","K3605ZF, Core i5-12500H, RTX 2050, 8/512",""],["asus-vivobook-16x","","bekas",11100000,"rentang_atas","S12","K3605ZF, Core i5-12500H, RTX 2050, 8/512",""],["macbook-air-m1","","bekas",7500000,"rentang_bawah","S13","8/256",""],["macbook-air-m1","","bekas",9500000,"rentang_atas","S13","8/256",""],["macbook-pro-m1","","bekas",9000000,"rentang_bawah","S13","",""],["macbook-pro-m1","","bekas",10500000,"rentang_atas","S13","",""],["macbook-air-m1","","bekas",6000000,"rentang_bawah","S14","",""],["macbook-air-m1","","bekas",9000000,"rentang_atas","S14","",""],["asus-tuf-a15","","baru",10399000,"titik","T","FA506NC R5 7535HS 8/512","https://tokopedia.com/amdauthorizedjakarta/asus-laptop-tuf-gaming-a15-fa506nc-r535b6t-o-15-6-fhd-amd-ryzen-5-7535hs-nvidia-geforce-rtx-3050-ram-8gb-rom-512gb-ssd-windows-11-black-m365-e8565"],["asus-tuf-a15","","baru",10875000,"titik","T","FA506NC R5 7535HS 8/512","https://www.tokopedia.com/smartmediacom/asus-tuf-gaming-a15-fa506nc-ryzen-5-7535hs-512gb-rtx3050-144hz-w11-ohs-8-gb-d304c"],["asus-tuf-a15","","baru",12149000,"titik","T","FA506NCG R7 7445HS 8/512","https://www.tokopedia.com/asusrogindonesia/asus-tuf-gaming-a15-fa506ncg-r735b1t-hm-graphite-black-amd-ryzen-7-7445hs-nvidia-geforce-rtx-3050-8gb-512gb-15-6inch-win11-ohs24-m365-1730769220913366666"],["asus-tuf-a15","","baru",11679000,"titik","T","FA506NCR R7 7435HS 8/512","https://www.tokopedia.com/agresid/asus-tuf-gaming-a15-fa506ncr-rtx3050-ryzen-7-7435hs-16gb-512gb-w11-15-144hz-1731231393478050883"],["lenovo-ideapad-slim-3","","baru",7699000,"titik","T","i3-1315U 8/512","https://www.tokopedia.com/collinsofficial/laptop-lenovo-ideapad-slim-3i-i3-1315u-ram-8gb-ssd-512gb-14-fhd-w11-ohs-1732144789641069767"],["lenovo-ideapad-slim-3","","baru",7389000,"titik","T","Core 3 100U 8/512","https://www.tokopedia.com/lenovolegion/lenovo-ideapad-slim-3-14iru9-core-3-100-8gb-512gb-w11-ohs-14-fhd-blit-laptop-15670"],["lenovo-ideapad-slim-3","","baru",7799000,"titik","T","Core 3 100U 8/512","https://www.tokopedia.com/lenovo-tangerang/lenovo-ideapad-slim-3i-i3-n305-512gb-ssd-8gb-fhd-win11-ohs-arctic-grey-tanpa-antigores-647f5"],["lenovo-ideapad-slim-3","","baru",6199000,"titik","T","i3-1315U 8/256","https://www.tokopedia.com/lenovo-store-ambasador/lenovo-ideapad-slim-3-14iru8-core-i3-1315u-8gb-256gb-ssd-14-fhd-win11-oh24-1732801203510347381"],["iphone-13","128","baru",8249000,"titik","T","garansi resmi","https://www.tokopedia.com/complete-selular/iphone-13-128gb-garansi-resmi-indonesia-1729579927207643930"],["iphone-13","128","baru",8200000,"titik","T","garansi resmi iBox","https://www.tokopedia.com/qstore-pedia/iphone-13-128gb-garansi-resmi-ibox-midnight"],["iphone-13","128","baru",8629000,"titik","T","garansi iBox","https://www.tokopedia.com/vertixgadget/apple-iphone-13-128gb-256gb-512gb-series-garansi-ibox-1tahun-128-gb"],["iphone-15","128","baru",10949000,"titik","T","resmi iBox","https://www.tokopedia.com/collinsofficial/apple-iphone-15-128gb-256gb-512gb-a16-bionic-cpu-6c-gpu-5c-resmi-ibox-1731122061851133760"],["iphone-15","128","baru",10989000,"titik","T","resmi iBox","https://www.tokopedia.com/WSTOREOFFICIAL/APPLE-IPHONE-15-128GB-256GB-GARANSI-RESMI-1-TAHUN-IBOX-128GB-BLUE-D2E5D"],["iphone-15","128","baru",11299000,"titik","T","resmi iBox","https://www.tokopedia.com/primenotebook/apple-iphone-15-128gb-a16-bionic-cpu-6c-gpu-5c-resmi-ibox-1730843959521543226"],["iphone-15","128","baru",11189000,"titik","T","resmi iBox","https://www.tokopedia.com/techstudioid/ibox-apple-iphone-15-128gb-256gb-512gb-resmi-indonesia-new-segel-green-128gb-49033"],["redmi-note-13","8/256","baru",2399000,"titik","T","garansi resmi","https://www.tokopedia.com/aisyahteleshop/redmi-note-13-4g-8-128-8-256-garansi-resmi-xiaomi-8-256-bde0f"],["redmi-note-13","8/256","baru",2300000,"titik","T","garansi resmi","https://www.tokopedia.com/rv-gadgetstore/xiaomi-redmi-note-13-4g-ram-8-256-original-100-garansi-resmi-new-biru-8-256-34559"],["redmi-note-13","8/256","baru",2250000,"titik","T","","https://www.tokopedia.com/tokohpcantik21/xiaomi-redmi-note-13-8-256gb"],["redmi-note-13","8/256","baru",2375000,"titik","T","garansi resmi","https://tokopedia.com/jx-cell/xiaomi-note-13-ram-8-256gb-smartphone-garansi-resmi-indonesia-blue-a281f"],["redmi-note-13","8/256","baru",2849000,"titik","T","resmi","https://www.tokopedia.com/rzlgadgetmakassar/redmi-note-13-8-256gb-resmi-hitam-22bb2"],["redmi-note-14","8/256","baru",2592000,"titik","T","garansi resmi","https://www.tokopedia.com/ecomputex/xiaomi-redmi-note-14-4g-8-128gb-8-256gb-amoled-8-128gb-8-256gb-garansi-resmi-1730843796413252772"],["redmi-note-14-5g","8/256","baru",3263194,"titik","T","garansi resmi","https://www.tokopedia.com/gudangponsel2/xiaomi-redmi-note-14-5g-12-512-8-256-gb-ram-12gb-8gb-rom-512gb-256gb-garansi-resmi-1730816508872525306"],["redmi-note-14-5g","8/256","baru",3117000,"titik","T","garansi resmi","https://www.tokopedia.com/36shop/xiaomi-redmi-note-14-5g-8gb-256gb-12gb-512gb-garansi-resmi-1-tahun-1730817513650554258"],["redmi-note-14-5g","8/256","baru",3130000,"titik","T","garansi resmi","https://www.tokopedia.com/KREASINDOONLINE/XIAOMI-REDMI-NOTE-14-5G-NFC-8-256-12-512-RAM-8GB-12GB-INTERNAL-256GB-512GB-AI-CRAFTED-GARANSI-RESMI-1730815913289680325"],["redmi-note-14-5g","8/256","baru",3299000,"titik","T","garansi resmi","https://www.tokopedia.com/apin91/xiaomi-redmi-note-14-note14-5g-ram8-256gb-ram12-512gb-garansi-resmi-1730822710780789993"],["galaxy-a55","8/256","baru",5999000,"titik","T","SEIN","https://tokopedia.com/twenty-eight-1/samsung-a55-5g-8-256gb-sein-biru-muda-5e827"]],"kolomHarga":["model_id","varian","kondisi","harga","jenis_titik","kode_sumber","catatan","url"],"acuan":[{"id":"U01","model_id":"iphone-11","varian":"64","kondisi":"bekas","iklan":[{"harga":4600000,"judul":"iphone 11 basic 64gb ibox bh 100%","url":"https://www.olx.co.id/items/q-iPhone-11"},{"harga":4899000,"judul":"iPhone 11 64GB Second Inter Fullset Original All Operator BH 81% Black","url":"https://www.olx.co.id/items/q-iphone-11"},{"harga":4000000,"judul":"Iphone 11 64gb ex ibox","url":"https://www.olx.co.id/items/q-iphone-11"},{"harga":4300000,"judul":"Iphone 11 64gb purple ibox","url":"https://www.olx.co.id/items/q-iPhone"},{"harga":3000000,"judul":"iphone 11 64gb ibox bekas (10 Nov)","url":"https://www.olx.co.id/items/q-iphone-bekas"},{"harga":2750000,"judul":"Iphone 11 64gb hp dus kabel data","url":"https://www.olx.co.id/items/q-11"},{"harga":5300000,"judul":"Iphone 11 64gb black ibox fullset","url":"https://www.olx.co.id/items/q-11"}]},{"id":"U02","model_id":"iphone-11-pro-max","varian":"256","kondisi":"bekas","iklan":[{"harga":4200000,"judul":"4,2 jt iphone 11 promax 256","url":"https://www.olx.co.id/items/q-iPhone-11"},{"harga":7500000,"judul":"READY IPHONE 11 PROMAX 256GB IBOX","url":"https://www.olx.co.id/items/q-iphone-11"},{"harga":5300000,"judul":"Iphone 11 pro max 256 inter","url":"https://www.olx.co.id/items/q-iphone-11"},{"harga":6100000,"judul":"iphone 11 promax 256GB iBox mulus lengkap","url":"https://www.olx.co.id/items/q-11"}]},{"id":"U03","model_id":"iphone-13","varian":"128","kondisi":"bekas","iklan":[{"harga":5500000,"judul":"iPhone 13 128 pink all operator","url":"https://www.olx.co.id/items/q-iPhone"},{"harga":5849000,"judul":"iPhone 13 Second Inter/IBOX - Putih, 128GB","url":"https://www.tokopedia.com/upstorebec/iphone-13-second-inter-ibox-putih-128gb-b015f"},{"harga":8599000,"judul":"IPHONE 13 128GB ... (kondisi: bekas)","url":"https://www.tokopedia.com/depasar-com-jakarta/iphone-13-128gb-256gb-512gb-pink-no-mini-pro-max-bagus-murah-bagus-128-gb-8b6ad"}]},{"id":"U04","model_id":"iphone-14","varian":"128","kondisi":"bekas","iklan":[{"harga":8200000,"judul":"Iphone 14 Midnight 128GB","url":"https://www.olx.co.id/items/q-iphone-14"},{"harga":8800000,"judul":"iphone 14 128 ibox","url":"https://www.olx.co.id/items/q-iphone-14"},{"harga":7500000,"judul":"iPhone 14 128GB Blue Resmi Cukai Fullset Original","url":"https://www.olx.co.id/items/q-14-14"},{"harga":8900000,"judul":"iPhone 14 128Gb iBox BH 92%","url":"https://www.olx.co.id/items/q-14-14"},{"harga":10500000,"judul":"iPhone 14 128 GB garansi iBox second (BH 93%)","url":"https://www.tokopedia.com/hanafistore2/iphone-14-128-gb-garansi-ibox-second"},{"harga":7699000,"judul":"IPHONE 14 128 256 GB SECOND ALL OPERATOR - 128GB","url":"https://www.tokopedia.com/kingstore-bdg/iphone-14-128-256-gb-second-inter-128-gb-e6955"}]},{"id":"U05","model_id":"iphone-14-pro","varian":"256","kondisi":"bekas","iklan":[{"harga":12300000,"judul":"Iphone 14 pro 256gb ex ibox","url":"https://www.olx.co.id/items/q-iphone-14"},{"harga":8750000,"judul":"iPhone 14 Pro 256GB Gold ex Inter","url":"https://www.olx.co.id/items/q-14-14"},{"harga":12000000,"judul":"IPHONE 14 PRO 256GB - SPACE BLACK","url":"https://www.olx.co.id/items/q-14-14"},{"harga":12500000,"judul":"iPhone 14 Pro 256GB Inter Bea Cukai Mulus Original Bekas Pakai","url":"https://www.olx.co.id/items/q-apple"},{"harga":12500000,"judul":"iPhone 14 Pro 256GB Space Black iBox","url":"https://www.olx.co.id/items/q-apple"}]},{"id":"U06","model_id":"iphone-15","varian":"128","kondisi":"bekas","iklan":[{"harga":9750000,"judul":"iPhone 15 pink 128 IBOX RESMI","url":"https://www.olx.co.id/items/q-iPhone"},{"harga":10150000,"judul":"Iphone 15 128gb green resmi","url":"https://www.olx.co.id/items/q-apple"},{"harga":7177500,"judul":"iPhone 15 Second Original ... FULLSET MULUS - 15 128GB (stok 84)","url":"https://www.tokopedia.com/085211363855/iphone-15-second-original-iphone-15-bekas-fullset-mulus-15-128gb-blue-4aa70"},{"harga":7350000,"judul":"Apple iPhone 15 Second Original ... IP15 128GB (stok 982)","url":"https://www.tokopedia.com/OSCAR68/APPLE-IPHONE-15-SECOND-ORIGINAL-512GB-IPHONE-15-BEKAS-FULLSET-LIKE-NEW-IP15-128GB-HIJAU-E07F4"},{"harga":6979500,"judul":"Apple iPhone 15 Second Original ... IP15 128GB","url":"https://www.tokopedia.com/linda818/apple-iphone-15-second-original-512gb-iphone-15-bekas-fullset-mulus-ip15-128gb-biru-7e952"}]},{"id":"U07","model_id":"iphone-15-pro","varian":"128","kondisi":"bekas","iklan":[{"harga":12000000,"judul":"iPhone 15 Pro 128GB iBox","url":"https://www.olx.co.id/items/q-iPhone-15"},{"harga":13000000,"judul":"iPhone 15 Pro 128GB Titanium Grey Resmi Indonesia - Mulus, Fullset","url":"https://www.olx.co.id/items/q-iPhone-15"},{"harga":13500000,"judul":"IPHONE 15 PRO NATURAL TITANIUM EX IBOX 128 GB","url":"https://www.olx.co.id/items/q-apple"}]},{"id":"U08","model_id":"galaxy-a55","varian":"8/256","kondisi":"bekas","iklan":[{"harga":4600000,"judul":"samsung galaxy a55 5g 8/256 second fullset","url":"https://www.tokopedia.com/find/samsung-a55-second"},{"harga":4970000,"judul":"SECOND SAMSUNG GALAXY A55 5G 8/256GB","url":"https://www.tokopedia.com/find/samsung-a55-second"},{"harga":4685000,"judul":"samsung A55 256gb second likenew resmi (RAM tidak disebut, diasumsikan 8GB)","url":"https://www.tokopedia.com/find/samsung-a55-second"}]},{"id":"U09","model_id":"macbook-air-m1","varian":"","kondisi":"bekas","iklan":[{"harga":9100000,"judul":"Macbook air M1 8/256gb","url":"https://www.olx.co.id/sukajadi_g5001287/q-macbook-air"},{"harga":9500000,"judul":"MACBOOK AIR M1 2020 8/256 13INCH DENT","url":"https://www.olx.co.id/sukajadi_g5001287/q-macbook-air"},{"harga":8200000,"judul":"Macbook Air M1 Gray 8/256 Ibox BH 82%","url":"https://www.olx.co.id/items/q-macbook"},{"harga":7900000,"judul":"MacBook Air M1 2020 8/256 SSD","url":"https://www.olx.co.id/yogyakarta-kota_g4000072/q-macbook"}]},{"id":"U10","model_id":"asus-tuf-a15","varian":"","kondisi":"bekas","iklan":[{"harga":11800000,"judul":"ASUS TUF Gaming A15 FA506NC R535B3T, Ryzen 5 7535HS 16GB 512GB RTX 3050 (bekas)","url":"https://www.tokopedia.com/debara/asus-tuf-gaming-a15-fa506nc-r535b3t"},{"harga":11500000,"judul":"laptop asus tuf gaming a15 ryzen 7 (bekas)","url":"https://www.tokopedia.com/kodkod-family/laptop-asus-tuf-gaming-a15-ryzen-7"},{"harga":10600000,"judul":"Laptop Gaming Desain Asus TUF A15 Ryzen 7 VGA Nvidia RTX","url":"https://www.olx.co.id/items/q-asus"}]}],"ekstraksiA":[{"id":"A01","teks":"IPhone 13 128GB mulus 99% fullset Resmi iBox","merek":"Apple","model_id":"iphone-13","varian":"128"},{"id":"A02","teks":"iphone 11 basic 64gb ibox bh 100%","merek":"Apple","model_id":"iphone-11","varian":"64"},{"id":"A03","teks":"Iphone 11 pro max 256 inter","merek":"Apple","model_id":"iphone-11-pro-max","varian":"256"},{"id":"A04","teks":"iPhone 14 Pro 256GB Inter Bea Cukai Mulus Original Bekas Pakai","merek":"Apple","model_id":"iphone-14-pro","varian":"256"},{"id":"A05","teks":"Samsung A35 5G 8/256 Sein Indonsia","merek":"Samsung","model_id":"galaxy-a35","varian":"8/256"},{"id":"A06","teks":"redmi note 13 4g ram 8/256","merek":"Xiaomi","model_id":"redmi-note-13","varian":"8/256"},{"id":"A07","teks":"Redmi note 13 pro plus 12/512 fullset","merek":"Xiaomi","model_id":"redmi-note-13-pro-plus","varian":"12/512"},{"id":"A08","teks":"Macbook Air M1 Gray 8/256 Ibox BH 82%","merek":"Apple","model_id":"macbook-air-m1","varian":"8/256"},{"id":"A09","teks":"ASUS TUF Gaming A15 FA506NC R535B3T Ryzen 5 7535HS 16GB 512GB 3050","merek":"ASUS","model_id":"asus-tuf-a15","varian":"16/512"},{"id":"A10","teks":"MacBook Air 13 inch 2020 chip M1 RAM 8/128GB","merek":"Apple","model_id":"macbook-air-m1","varian":"8/128"}],"ekstraksiB":[{"id":"B01","teks":"iPhone 15 Pro 128GB Titanium Grey Resmi Indonesia – Mulus, Fullset","merek":"Apple","model_id":"iphone-15-pro","varian":"128"},{"id":"B02","teks":"IPHONE 11 Red 128GB EX Garansi Internasional all op","merek":"Apple","model_id":"iphone-11","varian":"128"},{"id":"B03","teks":"Iphone 14 Plus 128GB Blue Resmi Ibox Lengkap","merek":"Apple","model_id":"iphone-14-plus","varian":"128"},{"id":"B04","teks":"iPhone 13 Pro 128GB Siera Blue Fullset Original","merek":"Apple","model_id":"iphone-13-pro","varian":"128"},{"id":"B05","teks":"Xiaomi Redmi Note 13 5G Ram 8/256","merek":"Xiaomi","model_id":"redmi-note-13-5g","varian":"8/256"},{"id":"B06","teks":"samsung galaxy a55 5g 8/256 second fullset","merek":"Samsung","model_id":"galaxy-a55","varian":"8/256"},{"id":"B07","teks":"Samsung S26 fe 8/256","merek":"Samsung","model_id":"galaxy-s26-fe","varian":"8/256"},{"id":"B08","teks":"MacBook Air M1 2020 8/256 SSD – Super Kencang, Ringan, Baterai Awet","merek":"Apple","model_id":"macbook-air-m1","varian":"8/256"},{"id":"B09","teks":"iPhone 16 Pro Max 256 Gb Natural Titanium garansi ON Battery 100%","merek":"Apple","model_id":"iphone-16-pro-max","varian":"256"},{"id":"B10","teks":"Redmi Note 13 8/256 GB Original & Mulus","merek":"Xiaomi","model_id":"redmi-note-13","varian":"8/256"}],"hasilUts":{"uji1":{"lulus":9,"total":10,"gagal":["A03"]},"uji2":{"lulus":5,"total":10,"mape":0.15646148609930277,"detail":{"U01":{"median":2750000,"selisih":-0.332732503726299,"lulus":false},"U02":{"median":7500000,"selisih":0.2987012987012987,"lulus":false},"U03":{"median":7750000,"selisih":0.165530378985362,"lulus":false},"U04":{"median":8000000,"selisih":-0.06974941374832852,"lulus":true},"U05":{"median":11750000,"selisih":0.012058570198105082,"lulus":true},"U06":{"median":10500000,"selisih":0.26790156253773517,"lulus":false},"U07":{"median":12750000,"selisih":-0.006493506493506542,"lulus":true},"U08":{"median":4375000,"selisih":-0.07927043142756933,"lulus":true},"U09":{"median":8250000,"selisih":-0.04899135446685879,"lulus":true},"U10":{"median":8100000,"selisih":-0.2831858407079646,"lulus":false}}}}};
+
+</script>
+<script>
+/* js/engine.js */
+/*
+ * ByeMakelar - mesin ekstraksi, taksiran, penilaian harga, dan saran harga jual
+ * Versi 1.0 (produk UAS): empat fitur MVP.
+ *   F1 ekstraksi spesifikasi (teks lokal + AI untuk tangkapan layar di aplikasi)
+ *   F2 taksiran rentang harga (bobot kebaruan data, penyaring pencilan, cadangan varian, tingkat keyakinan)
+ *   F3 penilaian harga tawaran + indikasi risiko (mode beli)
+ *   F4 saran harga pasang/target/batas bawah + analisis tawaran pembeli (mode jual)
+ * Berjalan di browser (window.BM_ENGINE) dan di Node.js (module.exports) untuk pengujian otomatis.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BM_ENGINE = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var VERSI = '1.0.0';
+  var PARUH_HARI = 60;          // bobot data turun setengah setiap 60 hari
+  var AMBANG_MURAH = 0.80;      // < 80% dari taksiran unit -> Terlalu Murah
+  var AMBANG_MAHAL = 1.15;      // > 115% dari taksiran unit -> Kemahalan
+  var AMBANG_SANGAT_MURAH = 0.65;
+  // Koreksi premi toko: harga pricelist toko bekas (sudah termasuk garansi toko) lebih tinggi daripada iklan perorangan.
+  // Bukti di data: iPhone 17 Pro Max 256GB toko Rp22,0-22,3 jt vs iklan OLX Rp19-20 jt (~0,88); iPhone 13/14 128GB ex-iBox
+  // toko vs rentang ex-iBox medcom (~0,94). Dipakai titik tengah 0,92 karena sasaran ByeMakelar adalah transaksi antarperorangan.
+  var KOREKSI_TOKO = 0.92;
+
+  /* ---------------------------------------------------------- normalisasi teks */
+  function normalisasi(teks) {
+    var t = ' ' + String(teks || '').toLowerCase() + ' ';
+    t = t.replace(/(\d),(\d)/g, '$1.$2');
+    t = t.replace(/[–—|,;:()\[\]{}"'!?*#_~]/g, ' ');
+    t = t.replace(/(\d{2,4})\s*(?:gigabyte|giga|gb|g)\b/g, '$1gb');
+    t = t.replace(/(\d)\s*gb\b/g, '$1gb');
+    t = t.replace(/(\d)\s*(?:terabyte|tera|tb)\b/g, '$1tb');
+    t = t.replace(/\b(?:i\s?phone|ifone|iphon|ipon|aifon|ipone)\b/g, 'iphone');
+    t = t.replace(/\biphone(\d)/g, 'iphone $1');
+    t = t.replace(/\bip\s?(\d{1,2})(?!\d)/g, 'iphone $1');
+    t = t.replace(/\bpro\s*-?\s*max\b|\bpromax\b/g, 'pro max');
+    t = t.replace(/\b(1[1-8])\s?pm\b/g, '$1 pro max');
+    t = t.replace(/\bpro\s*\+|\bpro\s+plus\b/g, 'pro plus');
+    t = t.replace(/\bmac\s+book\b/g, 'macbook');
+    t = t.replace(/\bmba\b/g, 'macbook air');
+    t = t.replace(/\bmbp\b/g, 'macbook pro');
+    return t.replace(/\s+/g, ' ');
+  }
+
+  /* ---------------------------------------------------------- deteksi model */
+  var LAPTOP = [
+    ['macbook-air-m1', /macbook\s+air\b.*\bm1\b|\bm1\b.*macbook\s+air/],
+    ['macbook-air-m2', /macbook\s+air\b.*\bm2\b|\bm2\b.*macbook\s+air/],
+    ['macbook-pro-m1', /macbook\s+pro\b.*\bm1\b/],
+    ['asus-tuf-a15', /\btuf\b.*\ba15\b|\bfa50[67]\w*/],
+    ['asus-tuf-f15', /\btuf\b.*\bf15\b|\bfx50[67]\w*/],
+    ['asus-vivobook-16x', /vivobook\s*16x|\bk3605\w*/],
+    ['acer-nitro-v15', /nitro\s*v\s?15|\banv15\w*/],
+    ['hp-victus-15', /\bvictus\b/],
+    ['lenovo-ideapad-gaming-3', /ideapad\s+gaming\s*3/],
+    ['lenovo-ideapad-slim-3', /ideapad\s+slim\s*3/],
+    ['lenovo-loq-15', /\bloq\b/],
+    ['msi-thin-a15', /\bthin\s*a15\b/],
+    ['axioo-pongo-725', /pongo\s*725/]
+  ];
+
+  function indeks(katalog) {
+    var m = {};
+    katalog.forEach(function (k) { m[k.id] = k; });
+    return m;
+  }
+
+  function deteksiModel(t, byId) {
+    var m, id;
+    m = t.match(/\biphone\s*(se\s*(?:2|3|20(?:20|22))?|1[1-8]e?|air|xr)\b\s*(pro max|pro|plus|mini)?/);
+    if (m) {
+      var gen = m[1].replace(/\s+/g, '');
+      if (/^se/.test(gen)) gen = /3|2022/.test(gen) ? 'se-3' : 'se-2';
+      id = 'iphone-' + gen + (m[2] ? '-' + m[2].replace(' ', '-') : '');
+      if (byId[id]) return { id: id, cara: 'pola', pos: m.index, len: m[0].length };
+      if (byId['iphone-' + gen]) return { id: 'iphone-' + gen, cara: 'pola', pos: m.index, len: m[0].length };
+    }
+    m = t.match(/\b(?:samsung|galaxy|sam|ss)\s+(?:galaxy\s+)?(?:([as])\s?(\d{2})\s*(fe|ultra|plus)?|z\s?(fold|flip)\s?(\d))/);
+    if (m) {
+      id = m[1] ? 'galaxy-' + m[1] + m[2] + (m[3] ? '-' + m[3] : '') : 'galaxy-z-' + m[4] + m[5];
+      if (byId[id]) return { id: id, cara: 'pola', pos: m.index, len: m[0].length };
+    }
+    m = t.match(/\b(?:xiaomi\s+)?redmi\s+note\s?(\d{2})\s*(pro plus|pro)?\s*(5g|4g)?|\bxiaomi\s+note\s?(\d{2})\s*(pro plus|pro)?\s*(5g|4g)?/);
+    if (m) {
+      var n = m[1] || m[4], suf = m[2] || m[5] || '', net = m[3] || m[6] || '';
+      id = 'redmi-note-' + n + (suf === 'pro plus' ? '-pro-plus' : suf === 'pro' ? (net === '5g' ? '-pro-5g' : '-pro') : (net === '5g' ? '-5g' : ''));
+      if (byId[id]) return { id: id, cara: 'pola', pos: m.index, len: m[0].length };
+    }
+    m = t.match(/\bredmi\s+(\d{2})(c)?\b/);
+    if (m) {
+      id = 'redmi-' + m[1] + (m[2] || '');
+      if (byId[id]) return { id: id, cara: 'pola', pos: m.index, len: m[0].length };
+    }
+    for (var i = 0; i < LAPTOP.length; i++) {
+      var mm = t.match(LAPTOP[i][1]);
+      if (mm && byId[LAPTOP[i][0]]) return { id: LAPTOP[i][0], cara: 'pola', pos: mm.index, len: mm[0].length };
+    }
+    return null;
+  }
+
+  function trigram(s) {
+    var g = {}, x = '  ' + s + ' ';
+    for (var i = 0; i < x.length - 2; i++) g[x.substr(i, 3)] = (g[x.substr(i, 3)] || 0) + 1;
+    return g;
+  }
+  function dice(a, b) {
+    var ga = trigram(a), gb = trigram(b), inter = 0, na = 0, nb = 0, k;
+    for (k in ga) { na += ga[k]; if (gb[k]) inter += Math.min(ga[k], gb[k]); }
+    for (k in gb) nb += gb[k];
+    return na + nb ? (2 * inter) / (na + nb) : 0;
+  }
+  function deteksiFuzzy(t, katalog) {
+    var tok = t.trim().split(' '), best = null;
+    katalog.forEach(function (k) {
+      var nama = normalisasi(k.nama).trim().replace(/\s*\(.*\)$/, ''), n = nama.split(' ').length;
+      for (var w = Math.max(1, n - 1); w <= n + 1; w++) {
+        for (var i = 0; i + w <= tok.length; i++) {
+          var s = dice(tok.slice(i, i + w).join(' '), nama);
+          if (!best || s > best.skor) best = { id: k.id, skor: s };
+        }
+      }
+    });
+    return best && best.skor >= 0.62 ? { id: best.id, cara: 'kemiripan', skor: best.skor } : null;
+  }
+
+  /* ---------------------------------------------------------- varian */
+  function ekstrakVarian(t, kat, det) {
+    var ram = null, sto = null, m, asumsi = '';
+    m = t.match(/\b(\d{1,2})\s*(?:gb)?\s*(?:\+\s*\d{1,2}\s*(?:gb)?\s*)?\/\s*(\d{2,4}|1)\s*(gb|tb)?(?![\d%])/);
+    if (m) { ram = +m[1]; sto = m[3] === 'tb' || m[2] === '1' ? 1024 * +m[2] : +m[2]; }
+    if (sto === null) {
+      var gbs = [], re = /\b(\d{1,4})gb\b/g, g;
+      while ((g = re.exec(t))) gbs.push(+g[1]);
+      var tb = t.match(/\b([12])tb\b/);
+      var besar = gbs.filter(function (x) { return x >= 32; });
+      var kecil = gbs.filter(function (x) { return x <= 32; });
+      if (besar.length) sto = besar[0];
+      else if (tb) sto = 1024 * +tb[1];
+      if (kecil.length && (kat && kat.mode !== 'storage')) ram = kecil[0];
+      if (!ram) { var r = t.match(/\bram\s*(\d{1,2})/); if (r) ram = +r[1]; }
+    }
+    // v1.0: angka penyimpanan tanpa satuan ("11 pro max 256 inter") bila cocok dengan varian resmi model
+    if (sto === null && kat && kat.storages && kat.storages.length) {
+      var sisa = det && det.pos != null ? t.slice(det.pos + det.len) : t;
+      var re2 = /(?:^|\s)(64|128|256|512)(?=\s|$)/g, b;
+      while ((b = re2.exec(sisa))) {
+        if (kat.storages.indexOf(+b[1]) >= 0) { sto = +b[1]; asumsi = 'penyimpanan ditulis tanpa satuan GB'; break; }
+      }
+    }
+    if (!kat) return { ram: ram, storage: sto, varian: '', asumsi: asumsi };
+    var varian = '';
+    if (kat.mode === 'storage') varian = sto ? String(sto) : '';
+    else varian = (ram && sto) ? ram + '/' + sto : (sto ? '?/' + sto : '');
+    return { ram: ram, storage: sto, varian: varian, asumsi: asumsi };
+  }
+
+  // RAM yang paling sering muncul di data untuk model+penyimpanan yang sama (untuk "A55 256GB")
+  function tebakRam(model_id, storage, rows) {
+    var hit = {};
+    rows.forEach(function (r) {
+      if (r.model_id === model_id && r.varian && r.varian.split('/')[1] === String(storage)) {
+        var ram = r.varian.split('/')[0]; hit[ram] = (hit[ram] || 0) + 1;
+      }
+    });
+    var best = null;
+    Object.keys(hit).forEach(function (k) { if (!best || hit[k] > hit[best]) best = k; });
+    return best;
+  }
+
+  /* ---------------------------------------------------------- atribut lain & sinyal risiko */
+  function ekstrakKondisi(t) {
+    var bekas = /\b(bekas|second|seken|sekon|2nd|preloved|pre owned|eks|ex|mulus|lecet|pemakaian|pakai|like new|seperti baru|rasa baru|battery health|bh\s?\d{2})\b/.test(t);
+    var baru = /\b(bnib|segel|brand new|baru|new)\b/.test(t.replace(/like new|seperti baru|rasa baru/g, ''));
+    if (bekas) return { kondisi: 'bekas', disebut: true };
+    if (baru) return { kondisi: 'baru', disebut: true };
+    return { kondisi: 'bekas', disebut: false };
+  }
+
+  function ekstrakLain(t) {
+    var out = {};
+    var bh = t.match(/\b(?:bh|battery health|batre|baterai|battery|batt)\s*(\d{2,3})\s*%?/);
+    if (bh && +bh[1] <= 100) out.bh = +bh[1];
+    if (/\b(fullset|full set|lengkap|fullbox|dus|box)\b/.test(t)) out.kelengkapan = 'fullset';
+    else if (/\b(batangan|unit only|hp only|unit saja|tanpa dus)\b/.test(t)) out.kelengkapan = 'unit saja';
+    var asal = [['resmi', /\b(ibox|resmi|sein|tam|digimap|erafone)\b/], ['inter', /\b(inter|internasional)\b/], ['bc', /\b(bea cukai|beacukai|cukai|bc)\b/]];
+    var pos = 1e9;
+    asal.forEach(function (a) { var i = t.search(a[1]); if (i >= 0 && i < pos) { pos = i; out.asal = a[0]; } });
+    var h = t.match(/\brp\.?\s*(\d{1,3}(?:[.,]\d{3})+|\d{4,})/);
+    if (h) out.harga = +h[1].replace(/[.,]/g, '');
+    else {
+      h = t.match(/\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:jt|juta|jutaan)\b/);
+      if (h) out.harga = Math.round(parseFloat(h[1].replace(',', '.')) * 1e6);
+    }
+    // kerusakan: abaikan frasa penyangkal seperti "no minus", "tanpa minus", "tidak ada minus", "bebas lecet"
+    var tm = t.replace(/\b(?:no|non|tanpa|tidak ada|tdk ada|gak ada|ga ada|nggak ada|ngga ada|bebas|zero|nol|0)\s*(?:minus|retak|lecet|rusak|kendala)\b/g, ' ');
+    if (/\b(minus|retak|pecah|rusak|mati total|face ?id (?:off|mati|rusak)|fid off|true ?tone (?:off|hilang)|lcd (?:shadow|bergaris|retak)|ganti lcd|bukan ori)\b/.test(tm)) out.minus = true;
+    return out;
+  }
+
+  var POLA_RISIKO = [
+    ['transfer', /\b(transfer dulu|tf dulu|dp dulu|bayar dulu|full transfer|tanpa cod|no cod|gak bisa cod|ga bisa cod|tidak bisa cod|tidak melayani cod)\b/,
+      'Penjual meminta transfer atau DP sebelum barang dicek', 'tinggi'],
+    ['akun', /\b(icloud|akun google|frp|terkunci|kunci akun|lock)\b/, 'Disebut ada akun/kunci perangkat (iCloud/FRP)', 'tinggi'],
+    ['imei', /\b(imei (?:tidak terdaftar|blokir|diblokir|ilegal|off|mati)|no imei|wifi only|wifi saja|no sim|tanpa sinyal|sinyal hilang)\b/,
+      'Masalah IMEI atau sinyal disebut (unit bisa tidak terpakai di jaringan Indonesia)', 'tinggi'],
+    ['tiruan', /\b(replika|kw|clone|hdc|super copy|copy ori)\b/, 'Indikasi barang tiruan', 'tinggi'],
+    ['modif', /\b(bypass|jailbreak|root|unlock paksa)\b/, 'Perangkat dimodifikasi (bypass/root)', 'sedang'],
+    ['urgensi', /\b(butuh uang|butuh duit|bu|cepat laku|jual cepat|harga miring|murah banget|buruan)\b/, 'Bahasa mendesak (butuh uang/jual cepat) — sering dipakai untuk menekan pembeli', 'rendah'],
+    ['rekber', /\b(rekber|rekening bersama)\b/, 'Menawarkan rekber: pastikan layanan resmi yang Anda pilih sendiri, bukan tautan dari penjual', 'sedang'],
+    ['kredit', /\b(kredit|cicilan|tanpa bi checking|cairin|limit)\b/, 'Iklan kredit/pembiayaan, bukan harga jual tunai', 'sedang'],
+    ['stok', /\bstok\s*(\d{2,})\b|\bstok banyak\b|\bready banyak\b/, 'Stok banyak untuk barang "bekas" — tidak lazim untuk penjual perorangan', 'sedang']
+  ];
+
+  function deteksiRisiko(t) {
+    var out = [];
+    POLA_RISIKO.forEach(function (p) { if (p[1].test(t)) out.push({ kode: p[0], teks: p[2], tingkat: p[3] }); });
+    if (/^\s*(dicari|di ?beli|beli|wtb|cari|mencari|terima|tawarin|stop)\b/.test(t) || /\b(dibeli cash|beli cepat|beli semua|siap beli)\b/.test(t))
+      out.unshift({ kode: 'pencarian', teks: 'Ini tampak iklan MENCARI/MEMBELI barang, bukan menjual — harganya bukan harga jual', tingkat: 'info' });
+    return out;
+  }
+
+  /* ---------------------------------------------------------- ekstraksi utama (F1) */
+  function ekstrak(teks, katalog, rows) {
+    var byId = indeks(katalog), t = normalisasi(teks);
+    var det = deteksiModel(t, byId) || deteksiFuzzy(t, katalog);
+    var kat = det ? byId[det.id] : null;
+    var v = ekstrakVarian(t, kat, det), k = ekstrakKondisi(t), lain = ekstrakLain(t);
+    var hasil = {
+      teks: teks, normal: t.trim(),
+      model_id: kat ? kat.id : '', model: kat ? kat.nama : '', merek: kat ? kat.merek : '', kategori: kat ? kat.kategori : '',
+      cara: det ? det.cara : 'tidak ditemukan', varian: v.varian, ram: v.ram, storage: v.storage,
+      kondisi: k.kondisi, kondisiDisebut: k.disebut, asumsi: v.asumsi ? [v.asumsi] : [], risiko: deteksiRisiko(t)
+    };
+    for (var key in lain) hasil[key] = lain[key];
+    if (!k.disebut) hasil.asumsi.push('kondisi tidak disebut, dianggap bekas');
+    if (kat && kat.mode === 'ram_storage' && hasil.varian.indexOf('?/') === 0 && rows) {
+      var ram = tebakRam(kat.id, v.storage, rows);
+      if (ram) { hasil.varian = ram + '/' + v.storage; hasil.ram = +ram; hasil.asumsi.push('RAM tidak disebut, diasumsikan ' + ram + 'GB (varian paling umum)'); }
+    }
+    hasil.lengkap = !!(hasil.model_id && hasil.varian && hasil.varian.indexOf('?') < 0);
+    return hasil;
+  }
+
+  // Petakan jawaban AI (JSON) ke katalog lewat ekstraktor lokal agar ID tetap konsisten
+  function dariJawabanAI(obj, katalog, rows) {
+    obj = obj || {};
+    var teks = [obj.merek, obj.model, obj.varian, obj.ram ? obj.ram + 'gb' : '', obj.penyimpanan ? obj.penyimpanan + 'gb' : '',
+      obj.kondisi, obj.kelengkapan, obj.asal_unit, obj.kesehatan_baterai ? 'bh ' + obj.kesehatan_baterai : ''].filter(Boolean).join(' ');
+    var e = ekstrak(teks + ' ' + (obj.ringkasan_teks || ''), katalog, rows);
+    if (obj.harga && +obj.harga > 0) e.harga = Math.round(+obj.harga);
+    if (obj.kondisi === 'baru' || obj.kondisi === 'bekas') { e.kondisi = obj.kondisi; e.kondisiDisebut = true; }
+    e.cara = 'AI (tangkapan layar)';
+    e.teks = obj.ringkasan_teks || teks;
+    return e;
+  }
+
+  /* ---------------------------------------------------------- statistik */
+  function kuantil(sorted, q) {
+    if (!sorted.length) return null;
+    var pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+  // kuantil berbobot dengan interpolasi titik-tengah
+  function kuantilBerbobot(items, q) {
+    var W = 0, c = 0, pts = [];
+    items.forEach(function (it) { W += it.w; });
+    items.forEach(function (it) { pts.push({ x: it.x, s: (c + it.w / 2) / W }); c += it.w; });
+    if (q <= pts[0].s) return pts[0].x;
+    if (q >= pts[pts.length - 1].s) return pts[pts.length - 1].x;
+    for (var i = 1; i < pts.length; i++) {
+      if (q <= pts[i].s) {
+        var a = pts[i - 1], b = pts[i];
+        return a.x + (b.x - a.x) * (q - a.s) / (b.s - a.s);
+      }
+    }
+    return pts[pts.length - 1].x;
+  }
+
+  function barisData(DATA) {
+    return DATA.harga.map(function (r) {
+      var s = DATA.sumber[r[5]] || {};
+      return { model_id: r[0], varian: r[1], kondisi: r[2], harga: r[3], jenis_titik: r[4], kode_sumber: r[5],
+               catatan: r[6], url: r[7] || s.url, sumber: s.nama, jenis_sumber: s.jenis, tanggal: s.tanggal };
+    });
+  }
+
+  function umurHari(tgl, acuan) { return Math.max(0, (Date.parse(acuan) - Date.parse(tgl)) / 864e5); }
+  function bulat50(x) { return Math.round(x / 50000) * 50000; }
+
+  /* ---------------------------------------------------------- taksiran (F2) */
+  function pilihBaris(spec, rows, kat) {
+    return rows.filter(function (r) {
+      return r.model_id === spec.model_id && r.kondisi === spec.kondisi && r.jenis_sumber !== 'tradein' &&
+        (kat.mode === 'none' || r.varian === spec.varian || r.varian === '');
+    });
+  }
+
+  function taksir(spec, rows, katalog, opsi) {
+    opsi = opsi || {};
+    var acuan = opsi.tanggalAcuan || '2026-12-11';
+    var kat = indeks(katalog)[spec.model_id];
+    if (!kat) return { status: 'model_tidak_dikenal' };
+    var pilih = pilihBaris(spec, rows, kat), cadangan = null;
+    var exact = pilih.filter(function (r) { return r.varian === spec.varian; }).length;
+
+    // cadangan varian: pinjam data varian lain dari model yang sama, disesuaikan +-10% per kelipatan penyimpanan
+    if (kat.mode !== 'none' && exact === 0 && spec.varian) {
+      var target = +String(spec.varian).split('/').pop();
+      var lain = rows.filter(function (r) {
+        return r.model_id === spec.model_id && r.kondisi === spec.kondisi && r.jenis_sumber !== 'tradein' && r.varian && r.varian !== spec.varian;
+      });
+      if (lain.length) {
+        cadangan = 'Belum ada data untuk varian ini; memakai varian lain dari model yang sama (disesuaikan ±10% per kelipatan penyimpanan)';
+        lain.forEach(function (r) {
+          var s = +String(r.varian).split('/').pop(), f = Math.pow(1.10, Math.log(target / s) / Math.LN2);
+          var c = {}; for (var k in r) c[k] = r[k];
+          c.harga = Math.round(r.harga * f); c.disesuaikan = r.varian; pilih.push(c);
+        });
+      }
+    }
+    if (!pilih.length) return { status: 'tidak_ada_data', n: 0 };
+
+    var koreksiToko = 0;
+    var items = pilih.map(function (r) {
+      var x = r.harga;
+      if (spec.kondisi === 'bekas' && r.jenis_sumber === 'toko_bekas') { x = Math.round(x * KOREKSI_TOKO); koreksiToko++; }
+      return { x: x, w: Math.pow(0.5, umurHari(r.tanggal, acuan) / PARUH_HARI) * (r.disesuaikan ? 0.5 : 1), r: r };
+    }).sort(function (a, b) { return a.x - b.x; });
+
+    // penyaring pencilan: |x - median| > 3 x MAD (robust), hanya bila data >= 5
+    var dibuang = [];
+    if (items.length >= 5) {
+      var xs = items.map(function (i) { return i.x; });
+      var med0 = kuantil(xs, 0.5);
+      var mad = kuantil(xs.map(function (x) { return Math.abs(x - med0); }).sort(function (a, b) { return a - b; }), 0.5) * 1.4826;
+      if (mad > 0) {
+        items = items.filter(function (i) {
+          var keep = Math.abs(i.x - med0) <= 3 * mad;
+          if (!keep) dibuang.push(i.r);
+          return keep;
+        });
+      }
+    }
+    var bawah = kuantilBerbobot(items, 0.25), median = kuantilBerbobot(items, 0.5), atas = kuantilBerbobot(items, 0.75);
+    var sumber = [];
+    items.forEach(function (i) { if (sumber.indexOf(i.r.sumber) < 0) sumber.push(i.r.sumber); });
+    var tgl = items.map(function (i) { return i.r.tanggal; }).sort();
+    var baru = items.filter(function (i) { return umurHari(i.r.tanggal, acuan) <= 60; }).length;
+    var sebaran = median ? (atas - bawah) / median : 1;
+
+    // tingkat keyakinan
+    var skor = Math.min(sumber.length, 4) + (baru >= 2 ? 2 : baru) + (sebaran <= 0.15 ? 2 : sebaran <= 0.30 ? 1 : 0) - (cadangan ? 2 : 0);
+    var alasan = [sumber.length + ' sumber', baru + ' data ≤ 60 hari', 'sebaran kuartil ' + Math.round(sebaran * 100) + '%'];
+    if (cadangan) alasan.push('memakai varian lain');
+    var keyakinan = { label: skor >= 6 ? 'Tinggi' : skor >= 3 ? 'Sedang' : 'Rendah', skor: skor, alasan: alasan };
+
+    var trade = rows.filter(function (r) { return r.model_id === spec.model_id && r.jenis_sumber === 'tradein'; });
+    return {
+      status: 'ok', n: items.length, sumber: sumber, koreksiToko: koreksiToko,
+      rows: items.map(function (i) { var c = {}; for (var k in i.r) c[k] = i.r[k]; c.bobot = i.w; c.hargaDipakai = i.x; return c; }),
+      bawah: bawah, median: median, atas: atas, min: items[0].x, max: items[items.length - 1].x,
+      periode: [tgl[0], tgl[tgl.length - 1]], dataBaru: baru, sebaran: sebaran, keyakinan: keyakinan,
+      cadangan: cadangan, dibuang: dibuang, tradein: trade.length ? trade[0] : null
+    };
+  }
+
+  /* ---------------------------------------------------------- penyesuaian untuk unit tertentu */
+  // Faktor asal unit iPhone diturunkan dari data medcom (3 Nov 2026): rentang ex-iBox vs ex-inter vs umum untuk iPhone 13/14 128GB
+  function faktorUnit(spec, kat) {
+    var f = 1, catatan = [];
+    if (kat && kat.merek === 'Apple' && kat.kategori === 'ponsel' && spec.kondisi === 'bekas') {
+      if (spec.asal === 'resmi') { f *= 1.15; catatan.push(['Unit resmi (iBox/garansi resmi)', 0.15]); }
+      else if (spec.asal === 'inter') { f *= 0.80; catatan.push(['Unit internasional (inter)', -0.20]); }
+      else if (spec.asal === 'bc') { f *= 1.03; catatan.push(['Unit Bea Cukai', 0.03]); }
+    }
+    if (spec.kondisi === 'bekas' && spec.bh) {
+      if (spec.bh < 80) { f *= 0.94; catatan.push(['Kesehatan baterai < 80% (perlu ganti baterai)', -0.06]); }
+      else if (spec.bh < 90) { f *= 0.97; catatan.push(['Kesehatan baterai 80–89%', -0.03]); }
+    }
+    if (spec.kelengkapan === 'fullset') { f *= 1.02; catatan.push(['Kelengkapan fullset', 0.02]); }
+    else if (spec.kelengkapan === 'unit saja') { f *= 0.96; catatan.push(['Hanya unit (tanpa dus/aksesori)', -0.04]); }
+    if (spec.minus) { f *= 0.85; catatan.push(['Ada minus/kerusakan disebut', -0.15]); }
+    return { faktor: f, catatan: catatan };
+  }
+
+  /* ---------------------------------------------------------- penilaian harga tawaran (F3, mode beli) */
+  function nilaiTawaran(spec, harga, est, katalog) {
+    if (!est || est.status !== 'ok' || !harga) return null;
+    var kat = indeks(katalog)[spec.model_id];
+    var fu = faktorUnit(spec, kat);
+    var acuan = est.median * fu.faktor, r = harga / acuan;
+    var label = r < AMBANG_MURAH ? 'Terlalu Murah' : r > AMBANG_MAHAL ? 'Kemahalan' : 'Wajar';
+    var alasan = [];
+    var persen = Math.round(Math.abs(1 - r) * 100);
+    if (label === 'Wajar') alasan.push('Harga tawaran ' + (r >= 1 ? persen + '% di atas' : persen + '% di bawah') + ' taksiran untuk unit ini — masih dalam batas wajar (−20% s.d. +15%).');
+    else if (label === 'Terlalu Murah') alasan.push('Harga tawaran ' + persen + '% di bawah taksiran untuk unit ini. Harga yang jauh di bawah pasar sering dipakai untuk memancing transfer cepat.');
+    else alasan.push('Harga tawaran ' + persen + '% di atas taksiran untuk unit ini. Coba tawar mendekati taksiran atau bandingkan iklan lain.');
+    var flags = (spec.risiko || []).slice();
+    if (r < AMBANG_SANGAT_MURAH) flags.unshift({ kode: 'harga', teks: 'Harga ' + persen + '% di bawah pasar — pola umum pada iklan penipuan', tingkat: 'tinggi' });
+    if (spec.bh && spec.bh < 80) flags.push({ kode: 'bh', teks: 'Kesehatan baterai ' + spec.bh + '% — siapkan biaya ganti baterai', tingkat: 'rendah' });
+    if (spec.minus) flags.push({ kode: 'minus', teks: 'Iklan menyebut ada minus/kerusakan — cek langsung sebelum membayar', tingkat: 'sedang' });
+    if (est.keyakinan && est.keyakinan.label === 'Rendah') flags.push({ kode: 'data', teks: 'Data pembanding masih sedikit; gunakan hasil ini dengan hati-hati', tingkat: 'info' });
+    return { label: label, rasio: r, acuanUnit: acuan, faktor: fu, alasan: alasan, risiko: flags };
+  }
+
+  /* ---------------------------------------------------------- saran harga jual (F4, mode jual) */
+  function saranJual(spec, est, katalog) {
+    if (!est || est.status !== 'ok') return null;
+    var kat = indeks(katalog)[spec.model_id];
+    var fu = faktorUnit(spec, kat);
+    var target = bulat50(est.median * fu.faktor);
+    var pasang = bulat50(Math.max(est.atas * fu.faktor, target * 1.08));
+    var bawah = bulat50(Math.max(est.bawah * fu.faktor, target * 0.90));
+    if (bawah > target) bawah = target;
+    return { pasang: pasang, target: target, batasBawah: bawah, faktor: fu, tradein: est.tradein };
+  }
+  function nilaiTawaranPembeli(saran, tawaran) {
+    if (!saran || !tawaran) return null;
+    if (tawaran >= saran.target) return { label: 'Bagus', teks: 'Setara atau di atas target — layak diterima.' };
+    if (tawaran >= saran.batasBawah) return { label: 'Wajar', teks: 'Di antara batas bawah dan target — masih bisa dinegosiasikan.' };
+    var p = Math.round((1 - tawaran / saran.batasBawah) * 100);
+    return { label: 'Tidak wajar', teks: 'Lebih rendah ' + p + '% dari batas bawah Anda — tolak atau ajukan harga balik.' };
+  }
+
+  /* ---------------------------------------------------------- pengujian */
+  function ujiEkstraksi(kasus, katalog, rows) {
+    return kasus.map(function (c) {
+      var e = ekstrak(c.teks, katalog, rows);
+      var okMerek = e.merek === c.merek, okModel = e.model_id === c.model_id, okVarian = e.varian === c.varian;
+      return { id: c.id, teks: c.teks, harap: c, hasil: e, okMerek: okMerek, okModel: okModel, okVarian: okVarian,
+               lulus: okMerek && okModel && okVarian };
+    });
+  }
+
+  function ujiTaksiran(acuan, rows, katalog) {
+    var byId = indeks(katalog);
+    return acuan.map(function (a) {
+      var ref = a.iklan.reduce(function (s, x) { return s + x.harga; }, 0) / a.iklan.length;
+      var est = taksir({ model_id: a.model_id, varian: a.varian, kondisi: a.kondisi }, rows, katalog);
+      var out = { id: a.id, model: byId[a.model_id].nama, varian: a.varian, acuan: ref, nIklan: a.iklan.length, est: est };
+      if (est.status !== 'ok') { out.lulus = false; out.alasan = 'data pembanding tidak tersedia'; return out; }
+      out.selisih = (est.median - ref) / ref;
+      out.dalamRentang = ref >= est.bawah && ref <= est.atas;
+      out.lulus = out.dalamRentang || Math.abs(out.selisih) <= 0.15;
+      return out;
+    });
+  }
+
+  // Uji 3 (rencana pengujian proposal): tawaran -40%, setara, +30%; tawaran pembeli di bawah batas bawah; dua iklan nyata
+  function ujiPenilaian(rows, katalog) {
+    var byId = indeks(katalog), hasil = [];
+    var barang = [
+      { model_id: 'iphone-13', varian: '128', kondisi: 'bekas' },
+      { model_id: 'galaxy-a55', varian: '8/256', kondisi: 'bekas' },
+      { model_id: 'macbook-air-m1', varian: '', kondisi: 'bekas' }
+    ];
+    barang.forEach(function (s) {
+      var est = taksir(s, rows, katalog), nama = byId[s.model_id].nama + (s.varian ? ' ' + s.varian : '');
+      [[0.6, 'Terlalu Murah', '40% di bawah'], [1.0, 'Wajar', 'setara'], [1.3, 'Kemahalan', '30% di atas']].forEach(function (c) {
+        var harga = Math.round(est.median * c[0]), n = nilaiTawaran(s, harga, est, katalog);
+        hasil.push({ id: 'P' + (hasil.length + 1), deskripsi: nama + ' — tawaran ' + c[2] + ' pasar (' + rp(harga) + ')',
+                     harap: c[1], hasil: n.label, lulus: n.label === c[1] });
+      });
+      var sj = saranJual(s, est, katalog);
+      var rendah = Math.round(sj.batasBawah * 0.85), ok = sj.target;
+      [[rendah, 'Tidak wajar', 'tawaran pembeli 15% di bawah batas bawah'], [ok, 'Bagus', 'tawaran pembeli setara target']].forEach(function (c) {
+        var n = nilaiTawaranPembeli(sj, c[0]);
+        hasil.push({ id: 'P' + (hasil.length + 1), deskripsi: nama + ' (mode jual: pasang ' + rp(sj.pasang) + ', target ' + rp(sj.target) +
+                     ', batas bawah ' + rp(sj.batasBawah) + ') — ' + c[2] + ' (' + rp(c[0]) + ')', harap: c[1], hasil: n.label, lulus: n.label === c[1] });
+      });
+    });
+    // dua iklan nyata (Tokopedia & OLX, diakses 11 Des 2026) diproses dari teks sampai penilaian
+    [['iPhone 15 Second Original iPhone 15 Bekas FULLSET MULUS - 15 128GB, Blue', 7177500, 'Terlalu Murah'],
+     ['iPhone 14 128Gb iBox BH 92%', 8900000, 'Wajar']].forEach(function (c) {
+      var e = ekstrak(c[0], katalog, rows), est = taksir(e, rows, katalog), n = nilaiTawaran(e, c[1], est, katalog);
+      hasil.push({ id: 'P' + (hasil.length + 1), deskripsi: 'Iklan nyata: "' + c[0] + '" ' + rp(c[1]) + ' (taksiran unit ' + rp(n.acuanUnit) + ')',
+                   harap: c[2], hasil: n.label, lulus: n.label === c[2] });
+    });
+    return hasil;
+  }
+  function rp(x) { return 'Rp' + Math.round(x).toLocaleString('id-ID'); }
+
+  return { VERSI: VERSI, normalisasi: normalisasi, ekstrak: ekstrak, dariJawabanAI: dariJawabanAI, taksir: taksir,
+           kuantil: kuantil, kuantilBerbobot: kuantilBerbobot, barisData: barisData, faktorUnit: faktorUnit,
+           nilaiTawaran: nilaiTawaran, saranJual: saranJual, nilaiTawaranPembeli: nilaiTawaranPembeli, deteksiRisiko: deteksiRisiko,
+           ujiEkstraksi: ujiEkstraksi, ujiTaksiran: ujiTaksiran, ujiPenilaian: ujiPenilaian, indeks: indeks, bulat50: bulat50,
+           AMBANG: { murah: AMBANG_MURAH, mahal: AMBANG_MAHAL, sangatMurah: AMBANG_SANGAT_MURAH, paruhHari: PARUH_HARI, koreksiToko: KOREKSI_TOKO } };
+}));
+
+</script>
+<script>
+/* js/app.js */
+/* ByeMakelar v1.0 — logika antarmuka (produk UAS) */
+{
+  const D = window.BM_DATA, E = window.BM_ENGINE;
+  const ROWS = E.barisData(D), KAT = D.katalog, BYID = E.indeks(KAT);
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rp = (x) => 'Rp' + Math.round(x).toLocaleString('id-ID');
+  const jt = (x) => { const d = x >= 1e7 ? 1 : 2; return (x / 1e6).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  const rpRange = (a, b) => jt(a) === jt(b) ? 'Rp' + jt(a) + ' jt' : 'Rp' + jt(a) + '–' + jt(b) + ' jt';
+  const rpT = (x) => rp(Math.round(x / 1e4) * 1e4);   // taksiran ditampilkan dibulatkan ke Rp10.000
+  const pct = (x) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1) + '%';
+  const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const tgl = (s) => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + BULAN[m - 1] + ' ' + y; };
+  const bln = (s) => { const [y, m] = s.split('-').map(Number); return BULAN[m - 1] + ' ' + y; };
+  const labelVarian = (k, v) => !v ? '' : k.mode === 'storage' ? (+v >= 1024 ? +v / 1024 + 'TB' : v + 'GB') : k.mode === 'ram_storage' ? String(v).replace(/\/(\d+)$/, (m, s) => '/' + (+s >= 1024 ? +s / 1024 + 'TB' : s + 'GB')) : v;
+  const ASAL = { resmi: 'resmi (iBox/garansi resmi)', inter: 'internasional (inter)', bc: 'Bea Cukai' };
+  const parseHarga = (s) => {
+    s = String(s || '').toLowerCase().replace(/rp\.?/g, '').trim();
+    const j = s.match(/^(\d+(?:[.,]\d+)?)\s*(jt|juta)/); if (j) return Math.round(parseFloat(j[1].replace(',', '.')) * 1e6);
+    const n = +s.replace(/[^\d]/g, ''); return n > 0 ? n : 0;
+  };
+  const fmtInput = (el) => { const n = parseHarga(el.value); if (n) el.value = n.toLocaleString('id-ID'); };
+
+  /* ---------------- navigasi */
+  const VIEWS = ['cek', 'mode-beli', 'mode-jual', 'riwayat', 'pengujian', 'data-metode', 'tentang'];
+  function route() {
+    const h = location.hash.replace('#', '');
+    const v = VIEWS.includes(h) ? h : 'cek';
+    VIEWS.forEach((id) => { $('#v-' + id).hidden = id !== v; });
+    $$('.tabs a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+    if (v === 'pengujian' && !ujiSudah) jalankanUji();
+    if (v === 'mode-beli') tampilBeli();
+    if (v === 'mode-jual') tampilJual();
+    if (v === 'riwayat') tampilRiwayat();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------------- formulir */
+  const state = { ex: null, est: null, spec: null };
+  const fMerek = $('#fMerek'), fModel = $('#fModel'), fVarian = $('#fVarian');
+  fMerek.innerHTML = '<option value="">— pilih merek —</option>' + [...new Set(KAT.map((k) => k.merek))].map((m) => `<option>${esc(m)}</option>`).join('');
+  function isiModel(merek, pilih) {
+    const list = KAT.filter((k) => k.merek === merek);
+    const grup = (kat) => list.filter((k) => k.kategori === kat).map((k) => `<option value="${k.id}">${esc(k.nama)}</option>`).join('');
+    const p = grup('ponsel'), l = grup('laptop');
+    fModel.innerHTML = '<option value="">— pilih model —</option>' + (p ? `<optgroup label="Ponsel">${p}</optgroup>` : '') + (l ? `<optgroup label="Laptop">${l}</optgroup>` : '');
+    fModel.value = pilih || '';
+  }
+  function opsiVarian(k) {
+    if (k.mode === 'none') return [['', 'Semua konfigurasi (taksiran tingkat seri)']];
+    if (k.mode === 'storage') return k.storages.map((s) => [String(s), labelVarian(k, s)]);
+    const ada = [...new Set(ROWS.filter((r) => r.model_id === k.id && r.varian).map((r) => r.varian))];
+    return [...new Set(ada.concat(['6/128', '8/128', '8/256', '12/256', '12/512']))]
+      .sort((a, b) => a.split('/')[1] - b.split('/')[1] || a.split('/')[0] - b.split('/')[0]).map((v) => [v, labelVarian(k, v)]);
+  }
+  function isiVarian(k, pilih) {
+    if (!k) { fVarian.innerHTML = '<option value="">—</option>'; return; }
+    const ops = opsiVarian(k);
+    if (pilih && !ops.some((o) => o[0] === pilih)) ops.push([pilih, labelVarian(k, pilih)]);
+    fVarian.innerHTML = (k.mode === 'none' ? '' : '<option value="">— pilih varian —</option>') + ops.map((o) => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
+    fVarian.value = pilih || '';
+  }
+  const setStatus = (id, jenis, teks) => { const el = $('#s' + id); el.className = 'st ' + jenis; el.textContent = teks; };
+  const setKondisi = (k) => $$('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+  const kondisiNow = () => $('.seg button[aria-pressed=true]').dataset.k;
+  const siap = () => { const k = BYID[fModel.value]; $('#btnTaksir').disabled = !(k && (k.mode === 'none' || fVarian.value)); };
+  fMerek.addEventListener('change', () => { isiModel(fMerek.value); isiVarian(null); setStatus('Merek', 'ed', 'dikoreksi'); siap(); });
+  fModel.addEventListener('change', () => { isiVarian(BYID[fModel.value]); setStatus('Model', 'ed', 'dikoreksi'); siap(); });
+  fVarian.addEventListener('change', () => { setStatus('Varian', 'ed', 'dikoreksi'); siap(); });
+  $$('.seg button').forEach((b) => b.addEventListener('click', () => { setKondisi(b.dataset.k); setStatus('Kondisi', 'ed', 'dikoreksi'); }));
+
+  function specSekarang() {
+    const k = BYID[fModel.value];
+    if (!k) return null;
+    const bh = +$('#fBh').value;
+    return {
+      model_id: k.id, varian: k.mode === 'none' ? '' : fVarian.value, kondisi: kondisiNow(),
+      asal: $('#fAsal').value || undefined, bh: bh >= 1 && bh <= 100 ? bh : undefined,
+      kelengkapan: $('#fLengkap').value || undefined, minus: $('#fMinus').checked || undefined,
+      risiko: state.ex ? state.ex.risiko : [], harga: state.ex ? state.ex.harga : undefined, teks: state.ex ? state.ex.teks : ''
+    };
+  }
+  const namaSpec = (s) => { const k = BYID[s.model_id]; return k.nama + (s.varian ? ' ' + labelVarian(k, s.varian) : '') + ' · ' + s.kondisi; };
+
+  /* ---------------- F1: isi formulir dari hasil ekstraksi (lokal atau AI) */
+  function terapkan(e, sumberAI) {
+    state.ex = e;
+    const k = BYID[e.model_id];
+    const okTag = sumberAI ? 'dibaca AI' : 'terdeteksi';
+    if (k) {
+      fMerek.value = k.merek; isiModel(k.merek, k.id); isiVarian(k, e.varian && e.varian.indexOf('?') < 0 ? e.varian : '');
+      setStatus('Merek', 'ok', okTag);
+      setStatus('Model', e.cara === 'kemiripan' ? 'as' : 'ok', e.cara === 'kemiripan' ? 'mirip, cek lagi' : okTag);
+      const asumsiVarian = (e.asumsi || []).some((a) => /RAM|satuan/.test(a));
+      if (k.mode === 'none') setStatus('Varian', 'ok', 'tingkat seri');
+      else if (e.varian && e.varian.indexOf('?') < 0) setStatus('Varian', asumsiVarian ? 'as' : 'ok', asumsiVarian ? 'diasumsikan' : okTag);
+      else setStatus('Varian', 'no', 'tidak ditemukan');
+    } else {
+      fMerek.value = ''; isiModel(''); isiVarian(null);
+      ['Merek', 'Model', 'Varian'].forEach((x) => setStatus(x, 'no', 'tidak ditemukan'));
+    }
+    setKondisi(e.kondisi); setStatus('Kondisi', e.kondisiDisebut ? 'ok' : 'as', e.kondisiDisebut ? okTag : 'diasumsikan');
+    $('#fAsal').value = e.asal || ''; $('#fBh').value = e.bh || ''; $('#fLengkap').value = e.kelengkapan || ''; $('#fMinus').checked = !!e.minus;
+    if (e.asal || e.bh || e.kelengkapan || e.minus) $('#detailUnit').open = true;
+    const pills = [];
+    if (k && k.mode === 'none' && (e.ram || e.storage)) pills.push(`Konfigurasi: ${e.ram ? 'RAM ' + e.ram + 'GB' : ''}${e.ram && e.storage ? ' · ' : ''}${e.storage ? 'SSD ' + e.storage + 'GB' : ''}`);
+    if (e.harga) pills.push('Harga di iklan: ' + rp(e.harga));
+    (e.risiko || []).forEach((r) => pills.push('Perhatikan: ' + r.teks));
+    $('#extra').innerHTML = pills.map((p) => `<span class="pill">${esc(p)}</span>`).join('');
+    const catatan = (e.asumsi || []).slice();
+    if (!k) catatan.unshift('Barang belum dikenali. Pilih merek dan model secara manual (katalog berisi ' + KAT.length + ' model).');
+    else if (k.mode !== 'none' && !(e.varian && e.varian.indexOf('?') < 0)) catatan.unshift('Varian (kapasitas) tidak terbaca. Pilih varian yang benar sebelum menaksir.');
+    $('#catatanEks').textContent = catatan.length ? 'Catatan: ' + catatan.join('; ') + '.' : '';
+    siap();
+    if (!$('#btnTaksir').disabled) taksirSekarang();
+    else $('#hasil').innerHTML = '<div class="empty"><div class="big">Rp —</div><p>Lengkapi data di langkah 2, lalu tekan <b>Taksir harga pasar</b>.</p></div>';
+  }
+  function ekstrakLokal() {
+    const teks = $('#iklan').value.trim();
+    if (!teks) { $('#catatanEks').textContent = 'Tempel dulu judul atau deskripsi iklan.'; $('#iklan').focus(); return; }
+    terapkan(E.ekstrak(teks, KAT, ROWS), false);
+  }
+
+  /* ---------------- F2: taksiran */
+  function penggaris(est, tawar, warnaPin, labelPin) {
+    const pts = est.rows.map((r) => r.hargaDipakai);
+    const ext = tawar ? [tawar] : [];
+    const lo = Math.min(...pts, ...ext) * 0.97, hi = Math.max(...pts, ...ext) * 1.03, pos = (x) => ((x - lo) / (hi - lo)) * 100;
+    const dots = est.rows.map((r) => `<span class="dot" style="left:${pos(r.hargaDipakai).toFixed(2)}%;opacity:${(0.35 + 0.65 * Math.min(1, r.bobot)).toFixed(2)}" title="${esc(rp(r.hargaDipakai))} · ${esc(r.sumber)}"></span>`).join('');
+    const pin = tawar ? `<div class="pin" style="left:${pos(tawar).toFixed(2)}%;--pin:${warnaPin}"><span>${esc(labelPin)}</span></div>` : '';
+    return `<div class="ruler" role="img" aria-label="Sebaran ${est.n} data harga ${rp(est.min)} sampai ${rp(est.max)}; rentang wajar ${rp(est.bawah)} sampai ${rp(est.atas)}${tawar ? '; harga tawaran ' + rp(tawar) : ''}">
+      <div class="track"></div>
+      <div class="band" style="left:${pos(est.bawah).toFixed(2)}%;width:${Math.max(0.8, pos(est.atas) - pos(est.bawah)).toFixed(2)}%"></div>
+      ${dots}<div class="med" style="left:${pos(est.median).toFixed(2)}%"><span>median</span></div>${pin}
+      <span class="lbl" style="left:0">Rp${esc(jt(lo / 0.97))} jt</span><span class="lbl" style="right:0">Rp${esc(jt(hi / 1.03))} jt</span></div>`;
+  }
+  function taksirSekarang() {
+    const spec = specSekarang();
+    if (!spec) return;
+    const k = BYID[spec.model_id], est = E.taksir(spec, ROWS, KAT);
+    state.spec = spec; state.est = est;
+    const nama = k.nama + (spec.varian ? ' ' + labelVarian(k, spec.varian) : '');
+    if (est.status !== 'ok') {
+      $('#hasil').innerHTML = `<div class="empty"><div class="big">Data belum ada</div><p>Belum ada data harga <b>${esc(spec.kondisi)}</b> untuk <b>${esc(nama)}</b>, termasuk dari varian lain. Coba kondisi lain atau model terdekat.</p></div>`;
+      return;
+    }
+    const lain = E.taksir(Object.assign({}, spec, { kondisi: spec.kondisi === 'bekas' ? 'baru' : 'bekas' }), ROWS, KAT);
+    const info = [];
+    if (est.cadangan) info.push(est.cadangan + '.');
+    if (est.koreksiToko) info.push(est.koreksiToko + ' harga toko bekas dikoreksi −8% ke harga antarperorangan.');
+    if (est.dibuang.length) info.push(est.dibuang.length + ' titik pencilan tidak dipakai.');
+    const baris = est.rows.slice().sort((a, b) => a.hargaDipakai - b.hargaDipakai).map((r) => `<tr>
+        <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.sumber)}</a>` : esc(r.sumber)}${r.catatan ? `<br><small class="note">${esc(r.catatan)}</small>` : ''}</td>
+        <td style="white-space:nowrap">${esc(tgl(r.tanggal))}</td><td>${esc(r.varian ? labelVarian(k, r.varian) : 'tidak disebut')}${r.disesuaikan ? ' <small class="note">(disesuaikan)</small>' : ''}</td>
+        <td class="n">${Math.round(r.bobot * 100)}%</td><td class="n">${esc(rp(r.hargaDipakai))}${r.hargaDipakai !== r.harga ? `<br><small class="note">asli ${esc(rp(r.harga))}</small>` : ''}</td></tr>`).join('');
+    $('#hasil').innerHTML = `<div class="tagcard">
+        <div class="what">${esc(nama)} · ${esc(spec.kondisi)} <span class="yk" title="${esc(est.keyakinan.alasan.join(', '))}">Keyakinan ${esc(est.keyakinan.label)}</span></div>
+        <div class="big">${esc(rpRange(est.bawah, est.atas))}</div>
+        <div class="sub">rentang wajar pasar (kuartil berbobot 25–75%)</div>
+        ${penggaris(est)}
+        <div class="tri"><div><small>Terendah wajar</small><b>${esc(rpT(est.bawah))}</b></div><div><small>Median</small><b>${esc(rpT(est.median))}</b></div><div><small>Tertinggi wajar</small><b>${esc(rpT(est.atas))}</b></div></div>
+        <div class="meta">${est.n} titik data · ${est.sumber.length} sumber · ${esc(bln(est.periode[0]) === bln(est.periode[1]) ? bln(est.periode[0]) : bln(est.periode[0]) + '–' + bln(est.periode[1]))} · ${est.dataBaru} data ≤ 60 hari · sebaran kuartil ${Math.round(est.sebaran * 100)}%</div>
+        ${info.length ? `<div class="info">${esc(info.join(' '))}</div>` : ''}
+      </div>
+      <div class="other"><span>Pembanding harga <b>${spec.kondisi === 'bekas' ? 'baru' : 'bekas'}</b></span><b>${lain.status === 'ok' ? esc(rpRange(lain.bawah, lain.atas)) + ` <small class="note">(${lain.n} data)</small>` : 'belum ada data'}</b></div>
+      <div class="lanjut"><a href="#mode-beli">Nilai harga tawaran →<small>Mode Beli: terlalu murah, wajar, atau kemahalan</small></a><a href="#mode-jual">Saran harga jual →<small>Mode Jual: harga pasang &amp; batas bawah</small></a></div>
+      <details><summary>Data pembanding (${est.n} titik, bobot kebaruan)</summary>
+        <div class="scroll"><table class="stack"><thead><tr><th>Sumber</th><th>Tanggal</th><th>Varian</th><th class="n">Bobot</th><th class="n">Harga dipakai</th></tr></thead><tbody>${baris}</tbody></table></div>
+        <p class="note">Rentang dari satu sumber dicatat sebagai dua titik (batas bawah dan atas). Hasil adalah referensi, bukan harga pasti.</p></details>`;
+    simpanRiwayat({ t: Date.now(), spec: { model_id: spec.model_id, varian: spec.varian, kondisi: spec.kondisi, asal: spec.asal, bh: spec.bh, kelengkapan: spec.kelengkapan, minus: spec.minus },
+      teks: $('#iklan').value.slice(0, 300), bawah: est.bawah, atas: est.atas, median: est.median, keyakinan: est.keyakinan.label });
+  }
+
+  /* ---------------- contoh iklan */
+  const CONTOH = [
+    ['iPhone 13 (contoh lengkap)', 'Jual iPhone 13 128GB ex iBox, BH 87%, fullset, mulus no minus. Harga 6,8jt nego tipis, COD Jaksel'],
+    ['Samsung A55 256GB', 'samsung A55 256gb second likenew resmi'],
+    ['MacBook Air M1', 'Macbook Air M1 Gray 8/256 Ibox BH 82%'],
+    ['Redmi Note 13 5G', 'Xiaomi Redmi Note 13 5G Ram 8/256'],
+    ['iPhone 11 Pro Max', 'Iphone 11 pro max 256 inter'],
+    ['Iklan mencurigakan', 'iPhone 15 Second Original iPhone 15 Bekas FULLSET MULUS 128GB. Stok 84. Transfer dulu, no COD. Rp7.177.500']
+  ];
+  $('#contoh').innerHTML = CONTOH.map((c, i) => `<button class="chip" type="button" data-i="${i}">${esc(c[0])}</button>`).join('');
+  $('#contoh').addEventListener('click', (ev) => { const b = ev.target.closest('.chip'); if (!b) return; $('#iklan').value = CONTOH[+b.dataset.i][1]; ekstrakLokal(); });
+  $('#btnEkstrak').addEventListener('click', ekstrakLokal);
+  $('#btnTaksir').addEventListener('click', taksirSekarang);
+  $('#iklan').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) ekstrakLokal(); });
+  $('#btnBersih').addEventListener('click', () => {
+    $('#iklan').value = ''; $('#extra').innerHTML = ''; $('#catatanEks').textContent = '';
+    fMerek.value = ''; isiModel(''); isiVarian(null); setKondisi('bekas');
+    ['Merek', 'Model', 'Varian', 'Kondisi'].forEach((x) => setStatus(x, 'no', 'belum ada'));
+    ['#fAsal', '#fBh', '#fLengkap'].forEach((s) => { $(s).value = ''; }); $('#fMinus').checked = false;
+    state.ex = null; state.est = null; state.spec = null; hapusGambar();
+    $('#hasil').innerHTML = '<div class="empty"><div class="big">Rp —</div><p>Hasil taksiran muncul di sini setelah barang dikenali.</p></div>';
+    siap(); $('#iklan').focus();
+  });
+  ['#fAsal', '#fBh', '#fLengkap', '#fMinus'].forEach((s) => $(s).addEventListener('change', () => { if (state.est) taksirSekarang(); }));
+  isiModel(''); isiVarian(null);
+
+  /* ---------------- AI (Claude) untuk teks & tangkapan layar */
+  let AI = null, AIgambar = false, gambar = null;
+  const PROMPT_EKSTRAK = (sumber) => `Anda membantu aplikasi ByeMakelar membaca iklan jual beli ponsel atau laptop di Indonesia.
+${sumber}
+Kembalikan HANYA satu objek JSON dengan kunci:
+"merek", "model" (nama model lengkap, mis. "iPhone 13 Pro Max", "Galaxy A55 5G", "Redmi Note 13 5G", "MacBook Air M1"),
+"ram" (angka GB atau null), "penyimpanan" (angka GB atau null), "kondisi" ("baru" | "bekas" | null),
+"kelengkapan" ("fullset" | "unit saja" | null), "asal_unit" ("resmi" | "inter" | "bc" | null),
+"kesehatan_baterai" (angka 0-100 atau null), "harga" (angka rupiah tanpa titik, atau null),
+"ringkasan_teks" (judul dan deskripsi barang dalam satu-dua kalimat, termasuk kata penting seperti "COD", "transfer dulu", "minus"; JANGAN sertakan nama orang, nomor telepon, alamat, atau tautan).
+Isi null bila informasi tidak terlihat. Jangan menebak.`;
+  async function tanyaJSON(prompt, opts) {
+    if (typeof AI.json === 'function') return await AI.json(prompt, opts);
+    const r = await AI(prompt, opts);
+    const m = String((r && r.text) || '').match(/\{[\s\S]*\}/);
+    if (!m) throw { code: 'format', message: 'Jawaban AI tidak berformat JSON' };
+    return JSON.parse(m[0]);
+  }
+  function pesanGagalAI(err) {
+    const c = err && err.code;
+    if (c === 'not_granted') { AI = null; tampilkanAI(); return 'Izin AI tidak diberikan. Mode lokal tetap bisa dipakai.'; }
+    if (c === 'rate_limited') return 'AI sedang sibuk (batas pemakaian). Coba lagi beberapa saat lagi, atau pakai mode lokal.';
+    return 'AI tidak berhasil membaca iklan ini. Coba gambar yang lebih jelas atau tempel teksnya.';
+  }
+  async function ekstrakAI(denganGambar) {
+    const tombol = denganGambar ? $('#btnAiGambar') : $('#btnAiTeks');
+    const teks = $('#iklan').value.trim();
+    if (!denganGambar && !teks) { $('#catatanEks').textContent = 'Tempel dulu teks iklannya.'; return; }
+    tombol.disabled = true; const label = tombol.textContent; tombol.textContent = 'Membaca…';
+    $('#catatanEks').textContent = 'AI sedang membaca iklan…';
+    try {
+      const sumber = denganGambar ? 'Baca tangkapan layar iklan yang terlampir.' : 'Baca teks iklan berikut:\n<<<\n' + teks.slice(0, 2000) + '\n>>>';
+      const opts = { modelTier: 'default' };
+      if (denganGambar) opts.images = [gambar];
+      const obj = await tanyaJSON(PROMPT_EKSTRAK(sumber), opts);
+      const e = E.dariJawabanAI(obj, KAT, ROWS);
+      if (denganGambar && e.teks) $('#iklan').value = e.teks;
+      terapkan(e, true);
+      if (!e.model_id) $('#catatanEks').textContent = 'AI membaca: "' + [obj && obj.merek, obj && obj.model].filter(Boolean).join(' ') + '", tetapi model ini belum ada di katalog. Pilih model terdekat secara manual.';
+    } catch (err) {
+      $('#catatanEks').textContent = pesanGagalAI(err);
+    } finally { tombol.disabled = false; tombol.textContent = label; }
+  }
+  function tampilkanAI() {
+    const ada = !!AI;
+    $('#btnAiTeks').hidden = !ada;
+    $('#lblShot').hidden = !(ada && AIgambar);
+    $('#btnAiGambar').hidden = !(ada && AIgambar && gambar);
+    $('#aiChip').textContent = ada ? '· AI aktif' : '· mode lokal';
+    $('#dropTeks').innerHTML = ada && AIgambar
+      ? (gambar ? '<b>Gambar siap dibaca.</b> Gambar hanya dikirim ke AI untuk dibaca, tidak disimpan.' : '<b>Tangkapan layar iklan</b> — pilih, seret, atau tempel (Ctrl+V) gambar iklan. Nama dan nomor penjual tidak ikut dicatat.')
+      : ada ? '<b>Tangkapan layar</b> — tampilan ini belum mengizinkan gambar untuk AI. Gunakan teks lalu <b>Kenali dengan AI</b>.'
+        : '<b>Tangkapan layar iklan</b> — dibaca oleh AI. Fitur ini aktif saat ByeMakelar dibuka di Claude; di tempat lain gunakan teks.';
+    $$('.aiJelas').forEach((b) => { b.hidden = !ada; });
+  }
+  async function kecilkan(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.85));
+    } catch (e) { return file; }
+  }
+  async function pakaiGambar(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    gambar = await kecilkan(file);
+    const img = $('#pratinjau'); if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(gambar); img.hidden = false; tampilkanAI();
+  }
+  function hapusGambar() { gambar = null; const img = $('#pratinjau'); if (img.src) URL.revokeObjectURL(img.src); img.removeAttribute('src'); img.hidden = true; tampilkanAI(); }
+  $('#fileShot').addEventListener('change', (ev) => pakaiGambar(ev.target.files[0]));
+  const drop = $('#drop');
+  drop.addEventListener('dragover', (ev) => { if (AI && AIgambar) { ev.preventDefault(); drop.classList.add('aktif'); } });
+  drop.addEventListener('dragleave', () => drop.classList.remove('aktif'));
+  drop.addEventListener('drop', (ev) => { if (!(AI && AIgambar)) return; ev.preventDefault(); drop.classList.remove('aktif'); pakaiGambar(ev.dataTransfer.files[0]); });
+  document.addEventListener('paste', (ev) => {
+    if (!(AI && AIgambar) || location.hash.replace('#', '') && location.hash !== '#cek') return;
+    const f = Array.from(ev.clipboardData ? ev.clipboardData.files : []).find((x) => /^image\//.test(x.type));
+    if (f) { ev.preventDefault(); pakaiGambar(f); }
+  });
+  $('#btnAiGambar').addEventListener('click', () => ekstrakAI(true));
+  $('#btnAiTeks').addEventListener('click', () => ekstrakAI(false));
+  let cobaAIke = 0;
+  async function cobaAI() {
+    cobaAIke++;
+    if (!(window.claude && typeof window.claude.use === 'function')) { if (cobaAIke < 4) setTimeout(cobaAI, 1200); return; }
+    try {
+      const s = await window.claude.use('sample');
+      if (!s) return;
+      AI = s;
+      try { const lim = await s.limits(); AIgambar = !!(lim && lim.images); } catch (e) { AIgambar = false; }
+      tampilkanAI();
+    } catch (e) { /* tetap mode lokal */ }
+  }
+  setTimeout(cobaAI, 0);
+
+  /* ---------------- F3: mode beli */
+  const WARNA = { 'Terlalu Murah': ['murah', 'var(--murah)'], 'Wajar': ['wajar', 'var(--ok)'], 'Kemahalan': ['mahal', 'var(--mahal)'] };
+  const TINGKAT = { tinggi: ['bad', 'tinggi'], sedang: ['mid', 'sedang'], rendah: ['mid', 'rendah'], info: ['ok', 'info'] };
+  function tampilBeli() {
+    const ada = state.spec && state.est && state.est.status === 'ok';
+    $('#beliKosong').hidden = ada; $('#beliIsi').hidden = !ada;
+    if (!ada) return;
+    $('#beliBarang').textContent = namaSpec(state.spec);
+    const inp = $('#hargaTawar');
+    if (!inp.dataset.dariIklan || inp.dataset.dariIklan !== String(state.spec.harga || '')) {
+      inp.value = state.spec.harga ? state.spec.harga.toLocaleString('id-ID') : ''; inp.dataset.dariIklan = String(state.spec.harga || '');
+    }
+    if (parseHarga(inp.value)) nilai(); else $('#beliHasil').innerHTML = '<div class="empty"><div class="big">Rp —</div><p>Masukkan harga tawaran penjual, lalu tekan <b>Nilai harga</b>.</p></div>';
+  }
+  function nilai() {
+    const harga = parseHarga($('#hargaTawar').value);
+    if (!harga) { $('#hargaTawar').focus(); return; }
+    const spec = specSekarang() || state.spec, est = E.taksir(spec, ROWS, KAT);
+    const n = E.nilaiTawaran(spec, harga, est, KAT);
+    if (!n) return;
+    const [cls, warna] = WARNA[n.label];
+    const faktor = n.faktor.catatan.length ? n.faktor.catatan.map((c) => `<li>${esc(c[0])} <b>${c[1] > 0 ? '+' : '−'}${Math.round(Math.abs(c[1]) * 100)}%</b></li>`).join('') : '<li>Tidak ada penyesuaian (detail unit tidak diisi).</li>';
+    const risiko = n.risiko.length ? n.risiko.map((r) => `<li><span class="badge ${TINGKAT[r.tingkat][0]}">${esc(TINGKAT[r.tingkat][1])}</span><span>${esc(r.teks)}</span></li>`).join('')
+      : '<li><span class="badge ok">aman</span><span>Tidak ada tanda bahaya dari teks iklan. Tetap lakukan pengecekan langsung.</span></li>';
+    $('#beliHasil').innerHTML = `<div class="vonis ${cls}">
+        <div class="lbl">${esc(n.label)}</div>
+        <div class="rasio">${esc(rp(harga))} = ${Math.round(n.rasio * 100)}% dari taksiran unit ${esc(rpT(n.acuanUnit))}</div>
+        <p>${esc(n.alasan[0])}</p></div>
+      <div class="card mini">${penggaris(est, harga, warna, 'tawaran')}
+        <p class="note" style="margin-top:4px">Pita hitam = rentang wajar pasar ${esc(rpRange(est.bawah, est.atas))} · keyakinan ${esc(est.keyakinan.label)}</p></div>
+      <div class="card" style="margin-top:14px"><h3>Indikasi risiko</h3><ul class="risk">${risiko}</ul>
+        <h3 style="margin-top:16px">Penyesuaian untuk unit ini</h3><ul class="why">${faktor}</ul>
+        <div class="row"><button class="btn ai aiJelas" id="btnJelas" ${AI ? '' : 'hidden'}>Jelaskan dengan AI</button></div>
+        <div id="aiJelasan"></div></div>`;
+    const b = $('#btnJelas');
+    if (b) b.addEventListener('click', () => jelaskanAI(spec, harga, est, n));
+  }
+  async function jelaskanAI(spec, harga, est, n) {
+    const b = $('#btnJelas'); b.disabled = true; b.textContent = 'Menulis penjelasan…';
+    const prompt = `Jelaskan dalam 2-3 kalimat bahasa Indonesia yang ramah untuk pembeli awam mengapa harga tawaran berikut dinilai "${n.label}".
+Data: barang ${namaSpec(spec)}; harga tawaran ${rp(harga)}; taksiran untuk unit ini ${rp(n.acuanUnit)}; rentang wajar pasar ${rp(est.bawah)}-${rp(est.atas)}; tingkat keyakinan ${est.keyakinan.label}; penyesuaian: ${n.faktor.catatan.map((c) => c[0]).join(', ') || 'tidak ada'}; tanda bahaya: ${n.risiko.map((r) => r.teks).join('; ') || 'tidak ada'}.
+Aturan: pakai hanya angka di atas, jangan menuduh penjual menipu (gunakan kata "indikasi"), dan akhiri dengan satu saran langkah aman sebelum membayar.`;
+    try {
+      const r = await AI(prompt, { modelTier: 'quick' });
+      const box = document.createElement('div'); box.className = 'aiout'; box.textContent = (r && r.text ? r.text : '').trim() || 'AI tidak memberi jawaban.';
+      $('#aiJelasan').replaceChildren(box);
+    } catch (err) { const p = document.createElement('p'); p.className = 'note'; p.textContent = pesanGagalAI(err); $('#aiJelasan').replaceChildren(p); }
+    finally { b.disabled = false; b.textContent = 'Jelaskan dengan AI'; }
+  }
+  $('#btnNilai').addEventListener('click', nilai);
+  $('#hargaTawar').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') nilai(); });
+  $('#hargaTawar').addEventListener('blur', (ev) => fmtInput(ev.target));
+
+  /* ---------------- F4: mode jual */
+  let tawaranMasuk = [];
+  function tampilJual() {
+    const ada = state.spec && state.est && state.est.status === 'ok';
+    $('#jualKosong').hidden = ada; $('#jualIsi').hidden = !ada;
+    if (!ada) return;
+    const spec = specSekarang() || state.spec, est = E.taksir(spec, ROWS, KAT), s = E.saranJual(spec, est, KAT);
+    state.saran = s;
+    $('#jualBarang').textContent = namaSpec(spec);
+    const faktor = s.faktor.catatan.length ? s.faktor.catatan.map((c) => `${c[0]} ${c[1] > 0 ? '+' : '−'}${Math.round(Math.abs(c[1]) * 100)}%`).join(' · ') : 'tanpa penyesuaian (detail unit belum diisi di langkah 2)';
+    $('#jualHasil').innerHTML = `<div class="tags3">
+        <div class="t3"><small>Harga pasang</small><b>${esc(rp(s.pasang))}</b><span>tulis di iklan, beri ruang nego</span></div>
+        <div class="t3 dark"><small>Target</small><b>${esc(rp(s.target))}</b><span>harga wajar untuk unit Anda</span></div>
+        <div class="t3"><small>Batas bawah</small><b>${esc(rp(s.batasBawah))}</b><span>jangan lepas di bawah ini</span></div></div>
+      <p class="note">Dasar: rentang wajar pasar ${esc(rpRange(est.bawah, est.atas))} (${est.n} data, keyakinan ${esc(est.keyakinan.label)}). Penyesuaian unit: ${esc(faktor)}.${s.tradein ? ' Nilai tukar tambah (trade-in) yang tercatat sekitar ' + esc(rp(s.tradein.harga)) + ' — menjual ke perorangan umumnya lebih tinggi.' : ''}</p>`;
+    const k = BYID[spec.model_id];
+    $('#tplIklan').textContent = [
+      `Dijual ${k.nama}${spec.varian ? ' ' + labelVarian(k, spec.varian) : ''} (${spec.kondisi})`,
+      spec.asal ? '• Asal unit: ' + ASAL[spec.asal] : null,
+      spec.bh ? '• Kesehatan baterai: ' + spec.bh + '%' : null,
+      spec.kelengkapan ? '• Kelengkapan: ' + spec.kelengkapan : null,
+      spec.minus ? '• Ada minus (jelaskan di sini)' : '• Kondisi normal, silakan cek langsung',
+      `Harga: ${rp(s.pasang)} (nego wajar)`,
+      'COD / bertemu di tempat ramai. Pembeli boleh cek unit dulu sebelum bayar.'
+    ].filter(Boolean).join('\n');
+    gambarTawaran();
+  }
+  function gambarTawaran() {
+    const s = state.saran;
+    $('#daftarTawar').innerHTML = tawaranMasuk.map((t, i) => {
+      const n = E.nilaiTawaranPembeli(s, t);
+      const cls = n.label === 'Bagus' ? 'ok' : n.label === 'Wajar' ? 'mid' : 'bad';
+      return `<li><span><b>${esc(rp(t))}</b> <span class="badge ${cls}">${esc(n.label)}</span><br><small class="note">${esc(n.teks)}</small></span><button type="button" data-i="${i}" aria-label="Hapus tawaran ${esc(rp(t))}">hapus</button></li>`;
+    }).join('') || '<li class="note">Belum ada tawaran.</li>';
+  }
+  function tambahTawaran() {
+    const t = parseHarga($('#hargaPembeli').value);
+    if (!t) { $('#hargaPembeli').focus(); return; }
+    tawaranMasuk.unshift(t); tawaranMasuk = tawaranMasuk.slice(0, 8); $('#hargaPembeli').value = ''; gambarTawaran();
+  }
+  $('#btnTambahTawar').addEventListener('click', tambahTawaran);
+  $('#hargaPembeli').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') tambahTawaran(); });
+  $('#daftarTawar').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-i]'); if (!b) return; tawaranMasuk.splice(+b.dataset.i, 1); gambarTawaran(); });
+  $('#btnSalinIklan').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#tplIklan').textContent); $('#infoSalin').textContent = 'Tersalin.'; }
+    catch (e) { $('#infoSalin').textContent = 'Blok teksnya lalu salin manual.'; }
+  });
+  $$('[data-demo]').forEach((b) => b.addEventListener('click', () => {
+    const tujuan = b.dataset.demo === 'beli' ? '#mode-beli' : '#mode-jual';
+    $('#iklan').value = CONTOH[b.dataset.demo === 'beli' ? 5 : 2][1]; ekstrakLokal();
+    if (location.hash === tujuan) route(); else location.hash = tujuan;
+  }));
+
+  /* ---------------- riwayat (cache taksiran di peramban) */
+  const KUNCI = 'byemakelar.riwayat.v1';
+  const bacaRiwayat = () => { try { return JSON.parse(localStorage.getItem(KUNCI) || '[]'); } catch (e) { return []; } };
+  function simpanRiwayat(item) {
+    try {
+      const r = bacaRiwayat().filter((x) => !(x.spec.model_id === item.spec.model_id && x.spec.varian === item.spec.varian && x.spec.kondisi === item.spec.kondisi));
+      r.unshift(item); localStorage.setItem(KUNCI, JSON.stringify(r.slice(0, 10)));
+    } catch (e) { /* penyimpanan tidak tersedia */ }
+    $('#nRiwayat').textContent = bacaRiwayat().length;
+  }
+  function tampilRiwayat() {
+    const r = bacaRiwayat();
+    $('#nRiwayat').textContent = r.length;
+    $('#tRiwayat tbody').innerHTML = r.length ? r.map((x, i) => {
+      const k = BYID[x.spec.model_id]; if (!k) return '';
+      return `<tr><td style="white-space:nowrap">${esc(new Date(x.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</td>
+        <td>${esc(namaSpec(x.spec))}</td><td class="n">${esc(rpRange(x.bawah, x.atas))}</td><td>${esc(x.keyakinan)}</td>
+        <td><button class="chip" type="button" data-r="${i}">Buka</button></td></tr>`;
+    }).join('') : '<tr><td colspan="5" class="note">Belum ada riwayat di peramban ini.</td></tr>';
+  }
+  $('#tRiwayat').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-r]'); if (!b) return;
+    const x = bacaRiwayat()[+b.dataset.r], k = BYID[x.spec.model_id];
+    $('#iklan').value = x.teks || '';
+    state.ex = x.teks ? E.ekstrak(x.teks, KAT, ROWS) : null;
+    fMerek.value = k.merek; isiModel(k.merek, k.id); isiVarian(k, x.spec.varian); setKondisi(x.spec.kondisi);
+    $('#fAsal').value = x.spec.asal || ''; $('#fBh').value = x.spec.bh || ''; $('#fLengkap').value = x.spec.kelengkapan || ''; $('#fMinus').checked = !!x.spec.minus;
+    ['Merek', 'Model', 'Varian', 'Kondisi'].forEach((f) => setStatus(f, 'ok', 'dari riwayat'));
+    siap(); location.hash = '#cek'; taksirSekarang();
+  });
+  $('#btnHapusRiwayat').addEventListener('click', () => { try { localStorage.removeItem(KUNCI); } catch (e) { /* abaikan */ } tampilRiwayat(); });
+  $('#nRiwayat').textContent = bacaRiwayat().length;
+
+  /* ---------------- pengujian */
+  let ujiSudah = false, teksSalin = '';
+  function sebab(u) {
+    const s = [], e = u.est;
+    if (e.status !== 'ok') return ['belum ada data pembanding'];
+    const umur = (Date.parse(D.versiData) - Date.parse(e.periode[1])) / 864e5;
+    if (umur > 90) s.push('data pembanding terbaru ' + bln(e.periode[1]));
+    if (e.n <= 2) s.push('hanya ' + e.n + ' titik data');
+    const murah = D.acuan.find((a) => a.id === u.id).iklan.filter((x) => x.harga < 0.75 * e.median).length;
+    if (murah) s.push(murah + ' iklan acuan < 75% median sistem');
+    s.push(u.selisih < 0 ? 'taksiran lebih rendah dari iklan saat ini' : 'taksiran lebih tinggi dari iklan saat ini');
+    return s;
+  }
+  function barisUji1(list) {
+    return list.map((x) => {
+      const h = x.hasil, k = BYID[h.model_id], kh = BYID[x.harap.model_id];
+      const cek = (ok, v) => ok ? esc(v) : `<b style="color:var(--bad)">${esc(v || '—')}</b>`;
+      return `<tr><td>${x.id}</td><td>${esc(x.teks)}</td><td>${esc(x.harap.merek)} · ${esc(kh.nama)} · ${esc(labelVarian(kh, x.harap.varian))}</td>
+        <td>${cek(x.okMerek, h.merek)} · ${cek(x.okModel, k ? k.nama : '')} · ${cek(x.okVarian, k ? labelVarian(k, h.varian) : h.varian)}${(h.asumsi || []).length ? `<br><small class="note">${esc(h.asumsi.join('; '))}</small>` : ''}</td>
+        <td><span class="badge ${x.lulus ? 'ok' : 'bad'}">${x.lulus ? 'Lulus' : 'Gagal'}</span></td></tr>`;
+    }).join('');
+  }
+  function jalankanUji() {
+    const t0 = performance.now();
+    const u1b = E.ujiEkstraksi(D.ekstraksiB, KAT, ROWS), u1a = E.ujiEkstraksi(D.ekstraksiA, KAT, ROWS);
+    const u2 = E.ujiTaksiran(D.acuan, ROWS, KAT), u3 = E.ujiPenilaian(ROWS, KAT);
+    const l1b = u1b.filter((x) => x.lulus).length, l1a = u1a.filter((x) => x.lulus).length, l2 = u2.filter((x) => x.lulus).length, l3 = u3.filter((x) => x.lulus).length;
+    const ok2 = u2.filter((x) => x.est.status === 'ok'), mape = ok2.reduce((s, x) => s + Math.abs(x.selisih), 0) / ok2.length;
+    $('#ringkasUji').innerHTML = `
+      <div class="card"><small class="note">Uji 1 · ekstraksi (set baru)</small><b>${l1b}/${u1b.length}</b><span class="badge ${l1b >= 8 ? 'ok' : 'bad'}">${l1b >= 8 ? 'Memenuhi target ≥ 8/10' : 'Belum memenuhi target'}</span><p class="note">Regresi set UTS: ${l1a}/${u1a.length}</p></div>
+      <div class="card"><small class="note">Uji 2 · akurasi taksiran</small><b>${l2}/${u2.length}</b><span class="badge ${l2 >= 8 ? 'ok' : 'bad'}">${l2 >= 8 ? 'Memenuhi target' : 'Belum memenuhi target'}</span><p class="note">MAPE median ${(mape * 100).toFixed(1)}% · gagal: ${u2.filter((x) => !x.lulus).map((x) => x.id).join(', ') || 'tidak ada'}</p></div>
+      <div class="card"><small class="note">Uji 3 · mode beli &amp; jual</small><b>${l3}/${u3.length}</b><span class="badge ${l3 === u3.length ? 'ok' : 'bad'}">${l3 === u3.length ? 'Semua skenario sesuai' : 'Ada skenario gagal'}</span><p class="note">3 barang × 5 skenario + 2 iklan nyata</p></div>`;
+    const H = D.hasilUts;
+    $('#tBanding tbody').innerHTML = `<tr><td>Uji 1 ekstraksi (set A)</td><td>${H.uji1.lulus}/${H.uji1.total}</td><td>${l1a}/${u1a.length}</td></tr>
+      <tr><td>Uji 2 akurasi taksiran</td><td>${H.uji2.lulus}/${H.uji2.total} · MAPE ${(H.uji2.mape * 100).toFixed(1)}%</td><td>${l2}/${u2.length} · MAPE ${(mape * 100).toFixed(1)}%</td></tr>
+      <tr><td>Uji 3 mode beli &amp; jual</td><td>belum ada fiturnya</td><td>${l3}/${u3.length}</td></tr>`;
+    $('#tUji1 tbody').innerHTML = barisUji1(u1b);
+    $('#tUji1a tbody').innerHTML = barisUji1(u1a);
+    $('#tUji2 tbody').innerHTML = u2.map((x) => {
+      const e = x.est, lama = H.uji2.detail[x.id];
+      return `<tr><td>${x.id}</td><td>${esc(x.model)} ${esc(x.varian)}</td>
+        <td class="n">${esc(rp(x.acuan))}<br><small class="note">${x.nIklan} iklan</small></td>
+        <td class="n">${e.status === 'ok' ? esc(rpRange(e.bawah, e.atas)) + `<br><small class="note">${e.n} data</small>` : '—'}</td>
+        <td class="n">${e.status === 'ok' ? esc(rp(e.median)) : '—'}</td>
+        <td class="n">${e.status === 'ok' ? pct(x.selisih) : '—'}${lama && lama.selisih != null ? `<br><small class="note">v0.5: ${pct(lama.selisih)}</small>` : ''}</td>
+        <td>${e.status === 'ok' ? esc(e.keyakinan.label) : '—'}</td>
+        <td><span class="badge ${x.lulus ? 'ok' : 'bad'}">${x.lulus ? 'Lulus' : 'Gagal'}</span>${x.lulus ? '' : `<br><small class="note">${esc(sebab(x).join('; '))}</small>`}</td></tr>`;
+    }).join('');
+    $('#tUji3 tbody').innerHTML = u3.map((x) => `<tr><td>${x.id}</td><td>${esc(x.deskripsi)}</td><td>${esc(x.harap)}</td><td>${esc(x.hasil)}</td><td><span class="badge ${x.lulus ? 'ok' : 'bad'}">${x.lulus ? 'Lulus' : 'Gagal'}</span></td></tr>`).join('');
+    $('#daftarAcuan').innerHTML = D.acuan.map((a) => `<p style="margin:14px 0 4px"><b>${a.id} · ${esc(BYID[a.model_id].nama)} ${esc(a.varian)}</b></p><ul class="why">` +
+      a.iklan.map((i) => `<li>${esc(rp(i.harga))} — ${esc(i.judul)} · <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></li>`).join('') + '</ul>').join('');
+    teksSalin = ['ByeMakelar v1.0 — hasil pengujian (' + new Date().toLocaleString('id-ID') + ')', '',
+      'Uji 1 ekstraksi set B: ' + l1b + '/10; regresi set A: ' + l1a + '/10',
+      ...u1b.map((x) => `${x.id}\t${x.lulus ? 'LULUS' : 'GAGAL'}\t${x.teks}\t-> ${x.hasil.merek} / ${x.hasil.model} / ${x.hasil.varian || '-'}`), '',
+      'Uji 2 akurasi: ' + l2 + '/10; MAPE ' + (mape * 100).toFixed(1) + '%',
+      ...u2.map((x) => `${x.id}\t${x.lulus ? 'LULUS' : 'GAGAL'}\t${x.model} ${x.varian}\tacuan ${rp(x.acuan)}\tmedian ${x.est.status === 'ok' ? rp(x.est.median) : '-'}\tselisih ${x.est.status === 'ok' ? pct(x.selisih) : '-'}`), '',
+      'Uji 3 mode beli & jual: ' + l3 + '/' + u3.length, ...u3.map((x) => `${x.id}\t${x.lulus ? 'LULUS' : 'GAGAL'}\t${x.deskripsi}\tharap ${x.harap}\thasil ${x.hasil}`)].join('\n');
+    $('#infoUji').textContent = 'Selesai dalam ' + Math.max(1, Math.round(performance.now() - t0)) + ' ms · mesin v' + E.VERSI;
+    ujiSudah = true;
+  }
+  $('#btnUji').addEventListener('click', jalankanUji);
+  $('#btnSalinUji').addEventListener('click', async () => {
+    if (!ujiSudah) jalankanUji();
+    try { await navigator.clipboard.writeText(teksSalin); $('#infoUji').textContent = 'Hasil disalin ke papan klip.'; }
+    catch (e) { $('#infoUji').textContent = 'Tidak bisa menyalin otomatis di tampilan ini; blok teks tabel secara manual.'; }
+  });
+
+  /* ---------------- data & metode */
+  (function () {
+    const per = {};
+    ROWS.forEach((r) => { per[r.kode_sumber] = (per[r.kode_sumber] || 0) + 1; });
+    const tg = ROWS.map((r) => r.tanggal).sort();
+    $('#ringkasData').innerHTML = `<div class="card"><small class="note">Titik harga</small><b>${ROWS.length}</b><span class="note">${ROWS.filter((r) => r.kondisi === 'bekas').length} bekas · ${ROWS.filter((r) => r.kondisi === 'baru').length} baru · ${new Set(ROWS.filter((r) => r.kode_sumber !== 'T').map((r) => r.url)).size} artikel/daftar harga + ${ROWS.filter((r) => r.kode_sumber === 'T').length} listing toko</span></div>
+      <div class="card"><small class="note">Model dengan data</small><b>${new Set(ROWS.map((r) => r.model_id)).size}</b><span class="note">dari ${KAT.length} model di katalog · periode ${bln(tg[0])}–${bln(tg[tg.length - 1])}</span></div>`;
+    $('#tSumber tbody').innerHTML = Object.keys(per).sort((a, b) => per[b] - per[a]).map((c) => {
+      const s = D.sumber[c];
+      return `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.judul)}</a><br><small class="note">${esc(s.nama)}</small></td><td style="white-space:nowrap">${esc(tgl(s.tanggal))}</td><td class="n">${per[c]}</td></tr>`;
+    }).join('');
+  })();
+
+  route();
+}
+
+</script>
+</body>
+</html>

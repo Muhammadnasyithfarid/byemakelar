@@ -1,0 +1,21 @@
+set,id,teks,merek,model_id,varian
+A (UTS),A01,IPhone 13 128GB mulus 99% fullset Resmi iBox,Apple,iphone-13,128
+A (UTS),A02,iphone 11 basic 64gb ibox bh 100%,Apple,iphone-11,64
+A (UTS),A03,Iphone 11 pro max 256 inter,Apple,iphone-11-pro-max,256
+A (UTS),A04,iPhone 14 Pro 256GB Inter Bea Cukai Mulus Original Bekas Pakai,Apple,iphone-14-pro,256
+A (UTS),A05,Samsung A35 5G 8/256 Sein Indonsia,Samsung,galaxy-a35,8/256
+A (UTS),A06,redmi note 13 4g ram 8/256,Xiaomi,redmi-note-13,8/256
+A (UTS),A07,Redmi note 13 pro plus 12/512 fullset,Xiaomi,redmi-note-13-pro-plus,12/512
+A (UTS),A08,Macbook Air M1 Gray 8/256 Ibox BH 82%,Apple,macbook-air-m1,8/256
+A (UTS),A09,ASUS TUF Gaming A15 FA506NC R535B3T Ryzen 5 7535HS 16GB 512GB 3050,ASUS,asus-tuf-a15,16/512
+A (UTS),A10,MacBook Air 13 inch 2020 chip M1 RAM 8/128GB,Apple,macbook-air-m1,8/128
+B (UAS),B01,"iPhone 15 Pro 128GB Titanium Grey Resmi Indonesia – Mulus, Fullset",Apple,iphone-15-pro,128
+B (UAS),B02,IPHONE 11 Red 128GB EX Garansi Internasional all op,Apple,iphone-11,128
+B (UAS),B03,Iphone 14 Plus 128GB Blue Resmi Ibox Lengkap,Apple,iphone-14-plus,128
+B (UAS),B04,iPhone 13 Pro 128GB Siera Blue Fullset Original,Apple,iphone-13-pro,128
+B (UAS),B05,Xiaomi Redmi Note 13 5G Ram 8/256,Xiaomi,redmi-note-13-5g,8/256
+B (UAS),B06,samsung galaxy a55 5g 8/256 second fullset,Samsung,galaxy-a55,8/256
+B (UAS),B07,Samsung S26 fe 8/256,Samsung,galaxy-s26-fe,8/256
+B (UAS),B08,"MacBook Air M1 2020 8/256 SSD – Super Kencang, Ringan, Baterai Awet",Apple,macbook-air-m1,8/256
+B (UAS),B09,iPhone 16 Pro Max 256 Gb Natural Titanium garansi ON Battery 100%,Apple,iphone-16-pro-max,256
+B (UAS),B10,Redmi Note 13 8/256 GB Original & Mulus,Xiaomi,redmi-note-13,8/256
